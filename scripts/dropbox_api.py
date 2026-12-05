@@ -3,7 +3,7 @@
 Claves (GitHub Secrets): DROPBOX_APP_KEY, DROPBOX_APP_SECRET, DROPBOX_REFRESH_TOKEN.
 Uso: python scripts/dropbox_api.py salida/video.mp4
 """
-import base64, json, os, sys, urllib.parse, urllib.request
+import base64, json, os, sys, time, urllib.parse, urllib.request
 
 CARPETA = os.environ.get("DROPBOX_CARPETA", "/PROYECTO_AV")
 
@@ -33,30 +33,41 @@ def access_token():
     return r["access_token"]
 
 
+def _post_reintentos(url, raw, headers, intentos=4):
+    for i in range(intentos):
+        try:
+            req = urllib.request.Request(url, data=raw, headers=headers, method="POST")
+            with urllib.request.urlopen(req, timeout=300) as r:
+                return json.loads(r.read() or b"null")
+        except urllib.error.HTTPError as e:
+            cuerpo = e.read().decode(errors="replace")
+            if e.code < 500 and e.code != 429:
+                sys.exit(f"Error de Dropbox ({e.code}): {cuerpo}")
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+            cuerpo = str(e)
+        print(f"  Dropbox falló ({cuerpo[:120]}), reintento {i + 1}…", flush=True)
+        time.sleep(5 * (i + 1))
+    sys.exit("Dropbox no respondió después de varios intentos.")
+
+
 def subir(tok, ruta, destino):
+    """Sube por trozos de 4 MB (más estable que un solo envío grande)."""
     tam = os.path.getsize(ruta)
+    trozo = 4 * 1024 * 1024
     h = {"Authorization": f"Bearer {tok}", "Content-Type": "application/octet-stream"}
     with open(ruta, "rb") as f:
-        if tam <= 140 * 1024 * 1024:
-            r = post("https://content.dropboxapi.com/2/files/upload", raw=f.read(),
-                     headers={**h, "Dropbox-API-Arg": json.dumps({"path": destino, "mode": "overwrite", "mute": True})})
-            if "_error" in r:
-                sys.exit(f"Error al subir a Dropbox: {r}")
-            return
-        trozo = 100 * 1024 * 1024
-        r = post("https://content.dropboxapi.com/2/files/upload_session/start", raw=f.read(trozo),
-                 headers={**h, "Dropbox-API-Arg": json.dumps({"close": False})})
-        sid, off = r["session_id"], trozo
-        while True:
+        r = _post_reintentos("https://content.dropboxapi.com/2/files/upload_session/start", f.read(trozo),
+                             {**h, "Dropbox-API-Arg": json.dumps({"close": False})})
+        sid, off = r["session_id"], min(trozo, tam)
+        while off < tam:
             data = f.read(trozo)
-            if off + len(data) >= tam:
-                post("https://content.dropboxapi.com/2/files/upload_session/finish", raw=data,
-                     headers={**h, "Dropbox-API-Arg": json.dumps({"cursor": {"session_id": sid, "offset": off},
-                              "commit": {"path": destino, "mode": "overwrite", "mute": True}})})
-                return
-            post("https://content.dropboxapi.com/2/files/upload_session/append_v2", raw=data,
-                 headers={**h, "Dropbox-API-Arg": json.dumps({"cursor": {"session_id": sid, "offset": off}})})
+            _post_reintentos("https://content.dropboxapi.com/2/files/upload_session/append_v2", data,
+                             {**h, "Dropbox-API-Arg": json.dumps({"cursor": {"session_id": sid, "offset": off}})})
             off += len(data)
+        _post_reintentos("https://content.dropboxapi.com/2/files/upload_session/finish", b"",
+                         {**h, "Dropbox-API-Arg": json.dumps({"cursor": {"session_id": sid, "offset": off},
+                          "commit": {"path": destino, "mode": "overwrite", "mute": True}})})
+    print(f"  Subido a Dropbox: {destino} ({tam // 1024} KB)")
 
 
 def enlace(ruta):
