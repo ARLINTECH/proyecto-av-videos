@@ -66,7 +66,7 @@ def norm(w):
 
 def sintetizar(texto, destino):
     from spekoai import Speko
-    key = os.environ.get("SPEKO_API_KEY")
+    key = os.environ.get("SPEKO_API_KEY", "").strip()
     if not key:
         sys.exit("Falta el secreto SPEKO_API_KEY en GitHub (Settings > Secrets and variables > Actions).")
     with Speko(api_key=key, timeout=300) as sp:

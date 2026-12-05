@@ -19,10 +19,11 @@ def post(url, data=None, headers=None, raw=None):
 
 
 def access_token():
-    try:
-        key, secret, refresh = (os.environ[k] for k in ("DROPBOX_APP_KEY", "DROPBOX_APP_SECRET", "DROPBOX_REFRESH_TOKEN"))
-    except KeyError as e:
-        sys.exit(f"Falta el secreto {e.args[0]} en GitHub.")
+    nombres = ("DROPBOX_APP_KEY", "DROPBOX_APP_SECRET", "DROPBOX_REFRESH_TOKEN")
+    faltan = [k for k in nombres if not os.environ.get(k, "").strip()]
+    if faltan:
+        sys.exit(f"Faltan los secretos {', '.join(faltan)} en GitHub.")
+    key, secret, refresh = (os.environ[k].strip() for k in nombres)
     auth = base64.b64encode(f"{key}:{secret}".encode()).decode()
     r = post("https://api.dropboxapi.com/oauth2/token",
              raw=urllib.parse.urlencode({"grant_type": "refresh_token", "refresh_token": refresh}).encode(),

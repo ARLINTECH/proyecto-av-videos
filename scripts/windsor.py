@@ -11,7 +11,7 @@ CUENTA_IG = os.environ.get("IG_ACCOUNT_ID", "17841479811735130")  # @proyecto_av
 async def _llamar(fn):
     from mcp import ClientSession
     from mcp.client.streamable_http import streamablehttp_client
-    key = os.environ.get("WINDSOR_API_KEY")
+    key = os.environ.get("WINDSOR_API_KEY", "").strip()
     if not key:
         sys.exit("Falta el secreto WINDSOR_API_KEY en GitHub.")
     async with streamablehttp_client(URL, headers={"Authorization": f"Bearer {key}"}, timeout=120,
