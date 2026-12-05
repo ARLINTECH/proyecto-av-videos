@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<style>
+:root{--bg:#0d0d12;--card:#17171f;--line:#2b2b38;--ink:#f4f4f6;--dim:#6b6b7a;--acc:#ff7a45;--good:#3ddc97;--bad:#ff4d5e}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-family:Inter,-apple-system,'Helvetica Neue',sans-serif;color:var(--ink)}
+#root{position:absolute;inset:0;overflow:hidden}
+.bggrid{position:absolute;inset:0;background-image:linear-gradient(#ffffff07 1px,transparent 1px),linear-gradient(90deg,#ffffff07 1px,transparent 1px);background-size:60px 60px}
+.glow{position:absolute;width:1100px;height:1100px;left:-10px;top:300px;border-radius:50%;background:radial-gradient(circle,#ff7a4522,transparent 60%)}
+.mono{font-family:'JetBrains Mono',Menlo,monospace}
+#brand{position:absolute;top:120px;width:100%;text-align:center;font-family:'JetBrains Mono',Menlo,monospace;font-size:26px;color:#8a8a98;font-weight:600}
+#brand b{color:var(--acc)}
+#tag{position:absolute;top:190px;width:100%;text-align:center;font-family:'JetBrains Mono',Menlo,monospace;font-size:30px;letter-spacing:6px;color:var(--acc);font-weight:600}
+#title{position:absolute;top:240px;width:100%;text-align:center;font-family:'Inter Display',Inter,-apple-system,'Helvetica Neue',sans-serif;font-weight:800;font-size:76px;letter-spacing:-1.5px;line-height:1.05}
+.hl{background:var(--acc);color:#111;padding:0 14px;border-radius:10px;display:inline-block}
+.scene{position:absolute;left:80px;top:430px;width:920px;height:820px}
+.card{position:absolute;background:var(--card);border:2px solid var(--line);border-radius:28px}
+.win{position:absolute;background:#f3f1ec;border-radius:24px;overflow:hidden;color:#1b1b1f;box-shadow:0 30px 80px #0008}
+.winbar{height:58px;background:#e6e3dc;display:flex;align-items:center;padding-left:24px;gap:12px;font-size:22px;color:#666;font-weight:600}
+.dot{width:16px;height:16px;border-radius:50%}
+.tw{position:absolute;background:#0a0a0e;border:2px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 30px 80px #0008}
+#cap{position:absolute;top:1340px;left:60px;width:960px;text-align:center;font-family:'JetBrains Mono',Menlo,monospace;font-weight:700;font-size:54px;line-height:1.35}
+#cap span{display:inline-block;margin:0 9px;padding:0 6px;border-radius:8px}
+#prog{position:absolute;top:1590px;left:110px;width:860px;height:6px;background:#2a2a36;border-radius:3px}
+#progf{position:absolute;left:0;top:0;height:6px;background:var(--acc);border-radius:3px}
+#progd{position:absolute;top:-15px;width:36px;height:36px;border-radius:50%;border:4px solid var(--acc);background:var(--bg)}
+#time{position:absolute;top:1630px;width:100%;text-align:center;font-family:'JetBrains Mono',Menlo,monospace;font-size:28px;color:var(--dim)}
+.chip{position:absolute;border-radius:14px;font-family:'JetBrains Mono',Menlo,monospace;font-size:24px;display:flex;align-items:center;justify-content:center}
+</style></head>
+<style>
+.phone{position:absolute;width:200px;height:380px;border-radius:36px;background:#1c1c26;border:4px solid #3a3a4a}
+.phone .scr{position:absolute;inset:14px;border-radius:24px;background:#0b0b10;overflow:hidden}
+.ring{position:absolute;border:4px solid var(--acc);border-radius:50%}
+.row{position:absolute;left:60px;width:800px;height:120px;display:flex;align-items:center;padding:0 36px;font-size:38px;font-weight:800}
+.barbg{position:absolute;height:34px;border-radius:17px;background:#2a2a36;overflow:hidden}
+.barbg i{position:absolute;left:0;top:0;bottom:0;border-radius:17px}
+</style>
+<body><div id="root">
+<div class="bggrid"></div><div class="glow"></div>
+<div id="brand">@<b>proyecto</b>_av</div>
+<div id="tag"></div><div id="title"></div>
+
+<!-- S0 hook -->
+<div class="scene" id="s0">
+  <svg id="s0heat" width="920" height="520" style="position:absolute;left:0;top:0"></svg>
+  <div class="phone" id="s0ph" style="left:345px;top:20px;width:230px;height:440px">
+    <div class="scr" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div style="position:relative;width:56px;height:250px;border-radius:28px;background:#2a2a36;border:4px solid #55556a"><div id="s0th" style="position:absolute;left:6px;right:6px;bottom:6px;border-radius:20px"></div></div>
+      <div style="width:90px;height:90px;border-radius:50%;margin-top:-20px;border:4px solid #55556a;position:relative;z-index:2" id="s0bulb"></div>
+    </div>
+  </div>
+  <div id="s0ok" class="card" style="left:110px;top:540px;width:700px;height:110px;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:800;border-color:var(--good);color:var(--good)">✓ Casi siempre es normal</div>
+  <div id="s0no" class="card" style="left:110px;top:680px;width:700px;height:110px;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:800;border-color:var(--bad);color:var(--bad)">⚠ Pero a veces no</div>
+</div>
+
+<!-- S1 procesador -->
+<div class="scene" id="s1">
+  <div id="s1chip" style="position:absolute;left:330px;top:10px;width:260px;height:260px;border-radius:30px;background:#1c1c26;border:6px solid #55556a;display:flex;align-items:center;justify-content:center;flex-direction:column">
+    <div class="mono" style="font-size:64px;font-weight:800">CPU</div><div id="s1pct" class="mono" style="font-size:34px;font-weight:700;color:var(--dim)">0%</div>
+  </div>
+  <div id="s1pins"></div>
+  <div id="s1i0" class="card" style="left:130px;top:330px;width:190px;height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:70px">🎮<span style="font-size:24px;font-weight:700;margin-top:6px">Juegos</span></div>
+  <div id="s1i1" class="card" style="left:365px;top:330px;width:190px;height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:70px">🎬<span style="font-size:24px;font-weight:700;margin-top:6px">Videos</span></div>
+  <div id="s1i2" class="card" style="left:600px;top:330px;width:190px;height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:70px">📷<span style="font-size:24px;font-weight:700;margin-top:6px">Cámara</span></div>
+  <div id="s1load" class="card" style="left:60px;top:530px;width:800px;height:120px;padding:20px 32px">
+    <div class="mono" style="font-size:24px;color:var(--dim);font-weight:700">TRABAJO DEL PROCESADOR</div>
+    <div class="barbg" style="left:32px;right:32px;bottom:22px"><i id="s1bar"></i></div>
+  </div>
+  <div id="s1eq" class="card" style="left:110px;top:690px;width:700px;height:110px;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;border-color:var(--bad)">⚡ trabajo → 🔥 calor</div>
+</div>
+
+<!-- S2 carga -->
+<div class="scene" id="s2">
+  <div class="card" style="left:110px;top:10px;width:700px;height:300px">
+    <div style="position:absolute;left:90px;top:70px;width:480px;height:170px;border:8px solid #55556a;border-radius:30px"><div id="s2fill" style="position:absolute;left:10px;top:10px;bottom:10px;border-radius:18px;background:var(--good)"></div>
+      <div id="s2bolt" style="position:absolute;left:0;width:100%;top:20px;text-align:center;font-size:90px">⚡</div></div>
+    <div style="position:absolute;left:578px;top:125px;width:26px;height:60px;background:#55556a;border-radius:0 10px 10px 0"></div>
+  </div>
+  <div id="s2fast" class="chip" style="left:290px;top:280px;width:340px;height:64px;background:var(--acc);color:#111;font-weight:800;font-size:28px">⚡ CARGA RÁPIDA</div>
+  <div id="s2temp" class="card" style="left:60px;top:390px;width:800px;height:140px;padding:22px 32px">
+    <div style="display:flex;justify-content:space-between" class="mono"><span style="font-size:24px;color:var(--dim);font-weight:700">🌡️ TEMPERATURA</span><span id="s2lbl" style="font-size:26px;font-weight:800"></span></div>
+    <div class="barbg" style="left:32px;right:32px;bottom:26px;height:40px"><i id="s2bar"></i></div>
+  </div>
+  <div id="s2eq" class="card" style="left:60px;top:580px;width:800px;height:200px;display:flex;align-items:center;justify-content:center;flex-direction:column;border-color:var(--bad)">
+    <div style="font-size:40px;font-weight:800">🔌 cargando + 🎮 usando</div>
+    <div style="font-size:44px;font-weight:900;color:var(--bad);margin-top:10px">= todavía más calor 🔥</div>
+  </div>
+</div>
+
+<!-- S3 señal -->
+<div class="scene" id="s3">
+  <div class="phone" id="s3ph" style="left:120px;top:60px;height:380px">
+    <div class="scr" style="display:flex;flex-direction:column;align-items:center;justify-content:center;color:#9a9aa8;font-family:'JetBrains Mono',Menlo,monospace;font-size:22px">
+      <div style="display:flex;align-items:flex-end;gap:10px;height:110px" id="s3bars"></div><div style="margin-top:20px" id="s3txt">señal</div>
+    </div>
+  </div>
+  <div id="s3rings"></div>
+  <div id="s3meter" class="card" style="left:440px;top:20px;width:420px;height:460px;padding:26px 30px">
+    <div class="mono" style="font-size:24px;color:var(--dim);font-weight:700">POTENCIA DE ANTENA</div>
+    <div id="s3seg" style="position:absolute;left:30px;right:30px;bottom:30px;top:90px;display:flex;flex-direction:column-reverse;gap:12px"></div>
+  </div>
+  <div id="s3eq" class="card" style="left:60px;top:560px;width:800px;height:200px;display:flex;align-items:center;justify-content:center;flex-direction:column;border-color:var(--bad)">
+    <div style="font-size:38px;font-weight:800">📶 poca cobertura</div>
+    <div style="font-size:42px;font-weight:900;color:var(--bad);margin-top:10px">= antena al máximo 🔥</div>
+  </div>
+</div>
+
+<!-- S4 sol -->
+<div class="scene" id="s4">
+  <div id="s4sun" style="position:absolute;left:0;width:920px;top:0;text-align:center;font-size:250px;line-height:1">☀️</div>
+  <div id="s4a" class="card" style="left:90px;top:330px;width:350px;height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:110px">🚗<span style="font-size:34px;font-weight:800;margin-top:10px">En el carro</span></div>
+  <div id="s4b" class="card" style="left:480px;top:330px;width:350px;height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:110px">🏖️<span style="font-size:34px;font-weight:800;margin-top:10px">En la playa</span></div>
+  <div id="s4t" class="card" style="left:160px;top:640px;width:600px;height:120px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;border-color:var(--bad);color:var(--bad)">⏱ en minutos</div>
+</div>
+
+<!-- S5 cuándo preocuparte -->
+<div class="scene" id="s5">
+  <div id="s5rng" class="card" style="left:60px;top:0;width:800px;height:280px;padding:24px 32px">
+    <div class="mono" style="font-size:24px;color:var(--dim);font-weight:700"> APPLE · RANGO DE USO DEL IPHONE</div>
+    <div style="position:absolute;left:40px;right:40px;top:120px;height:50px;border-radius:25px;background:#2a2a36;overflow:hidden">
+      <div style="position:absolute;left:0;width:20%;top:0;bottom:0;background:#4a90e255"></div>
+      <div id="s5ok" style="position:absolute;left:20%;top:0;bottom:0;background:var(--good)"></div>
+      <div style="position:absolute;left:78.3%;right:0;top:0;bottom:0;background:#ff4d5e55"></div>
+    </div>
+    <div id="s5l0" class="mono" style="position:absolute;left:calc(40px + 20% * 0.9 - 30px);top:190px;font-size:34px;font-weight:800">0 °C</div>
+    <div id="s5l1" class="mono" style="position:absolute;left:calc(40px + 78.3% * 0.9 - 50px);top:190px;font-size:34px;font-weight:800">35 °C</div>
+  </div>
+  <div id="s5f0" class="row card" style="top:320px;border-color:var(--bad)">🔥&nbsp; Caliente sin usarlo</div>
+  <div id="s5f1" class="row card" style="top:460px;border-color:var(--bad)">⚠️&nbsp; Aviso de temperatura</div>
+  <div id="s5f2" class="row card" style="top:600px;border-color:var(--bad)">🔋&nbsp; Batería inflada</div>
+  <div id="s5go" class="chip" style="left:160px;top:740px;width:600px;height:76px;background:var(--bad);color:#fff;font-weight:800;font-size:30px;font-family:Inter,-apple-system,sans-serif">→ Déjalo y llévalo a revisar</div>
+</div>
+
+<!-- S6 ojo + truco -->
+<div class="scene" id="s6">
+  <div id="s6bat" class="card" style="left:60px;top:0;width:800px;height:260px;padding:24px 32px">
+    <div class="mono" style="font-size:24px;color:var(--dim);font-weight:700">🔋 VIDA ÚTIL DE LA BATERÍA</div>
+    <div class="barbg" style="left:32px;right:32px;top:110px;height:50px;border-radius:25px"><i id="s6bar" style="border-radius:25px"></i></div>
+    <div id="s6fl" style="position:absolute;left:32px;top:180px;font-size:44px"></div>
+  </div>
+  <div id="s6tip" class="chip" style="left:310px;top:300px;width:300px;height:70px;background:var(--acc);color:#111;font-weight:800;font-size:30px">💡 TRUCO</div>
+  <div id="s6r0" class="row card" style="top:410px;height:150px;border-color:var(--good)"><span style="color:var(--good);font-size:56px;margin-right:22px">✓</span>Quítale el forro al cargar</div>
+  <div id="s6r1" class="row card" style="top:600px;height:150px;border-color:var(--bad)"><span style="color:var(--bad);font-size:56px;margin-right:22px">✕</span>Nunca cargar bajo la almohada</div>
+</div>
+
+<!-- S7 CTA -->
+<div class="scene" id="s7">
+  <div id="s7save" class="card" style="left:160px;top:20px;width:600px;height:150px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;border-color:var(--acc)">🔖 Guárdalo</div>
+  <div id="s7com" style="position:absolute;left:60px;top:230px;width:800px;padding:30px 36px;background:#f3f1ec;color:#1b1b1f;border-radius:28px 28px 28px 6px">
+    <div style="font-size:24px;color:#777;font-weight:600">💬 Comentarios</div>
+    <div style="font-size:38px;font-weight:800;margin-top:10px">¿A ti cuándo se te calienta más?</div>
+  </div>
+  <div id="s7fol" class="card" style="left:60px;top:500px;width:800px;height:200px;display:flex;align-items:center;padding:0 36px">
+    <div style="width:120px;height:120px;border-radius:50%;background:#0d0d12;display:flex;align-items:center;justify-content:center;border:2px solid #2b2b38"><div style="width:84px;height:84px;border-radius:18px;background:#ff7a45;display:flex;align-items:center;justify-content:center;position:relative"><span style="font-family:'Inter Display',-apple-system,'Helvetica Neue',sans-serif;font-weight:900;font-size:44px;letter-spacing:-3px;color:#0d0d12;margin-left:-3px">AV</span><span style="position:absolute;right:10px;bottom:13px;width:10px;height:3px;background:#0d0d12"></span></div></div>
+    <div style="margin-left:28px"><div class="mono" style="font-size:36px;font-weight:800">@proyecto_av</div><div style="font-size:22px;color:var(--dim);margin-top:6px;white-space:nowrap">Tecnología · IA · Curiosidades</div></div>
+    <div id="s7btn" style="margin-left:auto;background:var(--acc);color:#111;font-weight:800;font-size:28px;padding:18px 26px;border-radius:16px;white-space:nowrap">Suscribirme</div>
+  </div>
+</div>
+
+<div id="cap"></div>
+<div id="prog"><div id="progf"></div><div id="progd"></div></div>
+<div id="time"></div>
+</div>
+
+<script src="words.js"></script><script src="warp.js"></script>
+<script>
+const DUR = 62;
+const $ = id => document.getElementById(id);
+const cl = (x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const p = (t,a,b)=>cl((t-a)/(b-a));
+const eo = x=>1-Math.pow(1-x,3);
+const back = x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const lerp=(a,b,x)=>a+(b-a)*x;
+const fmt = s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const rnd = (i,k=1)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)};
+const heatCol = k=> k<0.45?'var(--good)':(k<0.75?'var(--acc)':'var(--bad)');
+
+const SC = [
+ {a:0,    b:7.5,  tag:'[ ¿ES NORMAL? ]',        title:['¿Tu celular<br>se pone ','caliente','?']},
+ {a:7.5,  b:14.35,tag:'[ CAUSA 01/04 ]',        title:['El ','procesador']},
+ {a:14.35,b:22.45,tag:'[ CAUSA 02/04 ]',        title:['La ','carga']},
+ {a:22.45,b:28.55,tag:'[ CAUSA 03/04 ]',        title:['La ','señal']},
+ {a:28.55,b:33.35,tag:'[ CAUSA 04/04 ]',        title:['El ','sol']},
+ {a:33.35,b:47.35,tag:'[ ¿CUÁNDO PREOCUPARTE? ]',title:['Las ','3 alertas']},
+ {a:47.35,b:54.85,tag:'[ OJO ]',                title:['El calor ','gasta','<br>tu batería']},
+ {a:54.85,b:DUR,  tag:'[ TU TURNO ]',           title:['Guárdalo ','y sígueme']},
+];
+
+// builds
+$('s1pins').innerHTML=Array.from({length:6},(_,i)=>{const o=30+i*38;return `<div class="s1pin" style="position:absolute;left:${330+o}px;top:-12px;width:16px;height:22px;border-radius:4px"></div><div class="s1pin" style="position:absolute;left:${330+o}px;top:268px;width:16px;height:22px;border-radius:4px"></div><div class="s1pin" style="position:absolute;left:308px;top:${10+o}px;width:22px;height:16px;border-radius:4px"></div><div class="s1pin" style="position:absolute;left:590px;top:${10+o}px;width:22px;height:16px;border-radius:4px"></div>`}).join('');
+$('s3bars').innerHTML=[0,1,2,3].map(i=>`<div class="s3b" style="width:22px;height:${30+i*25}px;border-radius:5px"></div>`).join('');
+$('s3seg').innerHTML=Array.from({length:6},()=>`<div class="s3s" style="flex:1;border-radius:12px"></div>`).join('');
+$('s3rings').innerHTML=[0,1,2].map(()=>`<div class="ring s3r"></div>`).join('');
+
+const W = WORDS.map(([w,s,e])=>({br:w.endsWith('|'),w:w.replace('|',''),s:s/1000,e:e/1000}));
+const G=[];let cur=[];W.forEach((x,i)=>{cur.push(i);if(x.br){G.push(cur);cur=[]}});if(cur.length)G.push(cur);
+function capRender(t){
+  let gi=0; for(let i=0;i<G.length;i++){ if(W[G[i][0]].s<=t+0.02) gi=i; }
+  if(t>W[W.length-1].e+0.5){$('cap').style.opacity=0;return}
+  const g=G[gi]; const g0=W[g[0]].s; const pop=back(p(t,g0-0.02,g0+0.16));
+  $('cap').style.transform=`translateY(${(1-pop)*30}px)`; $('cap').style.opacity=cl(pop*1.2);
+  $('cap').innerHTML=g.map(i=>{const x=W[i];const said=t>=x.s-0.02;const key=KEYS.has(x.w);
+    const st= said? (key?'background:var(--acc);color:#111':'color:var(--ink)') : 'color:#4a4a58';
+    const act = t>=x.s && t<x.e+0.05 ? 'transform:scale(1.08)':'';
+    return `<span style="${st};${act}">${x.w}</span>`}).join(' ');
+}
+let lastTitle=-1;
+function vis(el,t,a,b){const fi=eo(p(t,a,a+0.35)),fo=p(t,b-0.25,b);const o=fi*(1-fo);el.style.opacity=o;el.style.transform=`translateY(${(1-fi)*60-fo*40}px) scale(${0.96+0.04*fi})`;el.style.display=o<=0.001?'none':'block';}
+const show=(el,k,dy=40,s0=0.7)=>{el.style.opacity=cl(k);el.style.transform=`translateY(${(1-k)*dy}px) scale(${s0+(1-s0)*k})`};
+const wavy=(x,y0,h,ph,col)=>{let d=`M${x} ${y0}`;for(let y=y0;y>=y0-h;y-=10){d+=` L${x+Math.sin(y*0.05+ph)*14} ${y}`}return `<path d="${d}" stroke="${col}" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.8"/>`};
+
+function render(t){
+  let si=0;SC.forEach((s,i)=>{if(t>=s.a)si=i});
+  const S=SC[si], last=si===SC.length-1;
+  if(si!==lastTitle){$('tag').textContent=S.tag;$('title').innerHTML=S.title[0]+`<span class="hl">${S.title[1]}</span>`+(S.title[2]||'');lastTitle=si}
+  const hi=back(p(t,S.a,S.a+0.4)), ho=last?0:p(t,S.b-0.2,S.b);
+  $('title').style.opacity=cl(hi)*(1-ho); $('title').style.transform=`translateY(${(1-hi)*40}px) scale(${0.9+0.1*hi})`;
+  $('tag').style.opacity=cl(p(t,S.a,S.a+0.3))*(1-ho);
+  SC.forEach((s,i)=>vis($('s'+i),t,s.a,i===SC.length-1?999:s.b));
+
+  // S0 hook
+  {const k=eo(p(t,0.2,1.8)); const c=heatCol(k);
+   $('s0th').style.height=(k*232)+'px'; $('s0th').style.background=c; $('s0bulb').style.background=c;
+   const sh=k>0.75&&t<1.9?Math.sin(t*60)*4:0; $('s0ph').style.transform=`translateX(${sh}px)`;
+   let svg=''; if(k>0.4){const a=cl((k-0.4)/0.4);
+     [[250,0],[290,1.5],[630,0.7],[670,2.2]].forEach(([x,o])=>{const ph=-t*6+o;const y=430-((t*80+o*40)%60);svg+=wavy(x,y,260,ph,'#ff4d5e').replace('opacity="0.8"',`opacity="${0.75*a}"`)})}
+   $('s0heat').innerHTML=svg;
+   show($('s0ok'),back(p(t,1.9,2.2)),30,0.8);
+   show($('s0no'),back(p(t,3.9,4.2)),30,0.8);
+   $('s0no').style.boxShadow = t>5.4&&t<6.2?'0 0 40px #ff4d5e88':'none';}
+
+  // S1 procesador
+  {const marks=[[9.0,0.35],[9.4,0.65],[10.2,1.0]]; let ld=0.08;
+   marks.forEach(([a,v],i)=>{const k=back(p(t,a,a+0.3)); show($('s1i'+i),k,40,0.6); if(t>=a) ld=lerp(ld,v,eo(p(t,a,a+0.5)));});
+   if(t>=11.1) ld=1; const hot=heatCol(ld);
+   $('s1bar').style.width=(ld*100)+'%'; $('s1bar').style.background=hot;
+   $('s1pct').textContent=Math.round(ld*100)+'%'; $('s1pct').style.color=hot;
+   $('s1chip').style.borderColor= ld>0.9?'var(--bad)':(ld>0.5?'var(--acc)':'#55556a');
+   $('s1chip').style.boxShadow= ld>0.9?`0 0 ${40+20*Math.sin(t*8)}px #ff4d5e99`:'none';
+   document.querySelectorAll('.s1pin').forEach(e=>e.style.background=ld>0.9?'var(--bad)':'#55556a');
+   show($('s1load'),eo(p(t,7.9,8.3)),30,1);
+   show($('s1eq'),back(p(t,13.3,13.6)),30,0.7);}
+
+  // S2 carga
+  {const ch=eo(p(t,14.6,22.0)); $('s2fill').style.width=lerp(80,440,ch)+'px';
+   $('s2bolt').style.opacity = 0.6+0.4*Math.abs(Math.sin(t*4));
+   show($('s2fast'),back(p(t,17.0,17.3)),20,0.6);
+   show($('s2temp'),eo(p(t,15.6,16.0)),30,1);
+   let tk=0.2; [[15.8,0.35],[17.4,0.55],[18.6,0.68],[21.0,0.95]].forEach(([a,v])=>{if(t>=a) tk=lerp(tk,v,eo(p(t,a,a+0.6)))});
+   $('s2bar').style.width=(tk*100)+'%'; $('s2bar').style.background=heatCol(tk);
+   $('s2lbl').textContent= tk<0.45?'tibio':(tk<0.75?'caliente':'muy caliente'); $('s2lbl').style.color=heatCol(tk);
+   show($('s2eq'),back(p(t,19.5,19.8)),40,0.8);}
+
+  // S3 señal
+  {show($('s3ph'),back(p(t,22.6,22.9)),40,0.8);
+   const low=t>=24.0; document.querySelectorAll('.s3b').forEach((e,i)=>{e.style.background=(!low||i===0)?(low?'var(--bad)':'var(--good)'):'#2a2a36'});
+   $('s3txt').textContent= low?'poca señal':'señal'; $('s3txt').style.color=low?'var(--bad)':'#9a9aa8';
+   show($('s3meter'),eo(p(t,23.0,23.4)),30,1);
+   const pw = low? lerp(2,6,eo(p(t,25.7,26.8))) : 2;
+   document.querySelectorAll('.s3s').forEach((e,i)=>{const on=i<Math.round(pw); e.style.background=on?(i>=4?'var(--bad)':(i>=2?'var(--acc)':'var(--good)')):'#2a2a36';
+     e.style.boxShadow= on&&i>=4?'0 0 24px #ff4d5e88':'none'});
+   const spd= low?(t>=25.7?2.2:1.2):0.8;
+   document.querySelectorAll('.s3r').forEach((e,i)=>{const ph=((t*spd+i/3)%1); const r=30+ph*(low&&t>=25.7?230:140);
+     const cx=220,cy=250; e.style.width=r*2+'px';e.style.height=r*2+'px';e.style.left=(cx-r)+'px';e.style.top=(cy-r)+'px';
+     e.style.opacity=t>=23.0?(1-ph)*0.7:0; e.style.borderColor= t>=25.7?'var(--bad)':'var(--acc)';});
+   show($('s3eq'),back(p(t,27.4,27.7)),40,0.8);}
+
+  // S4 sol
+  {const k=back(p(t,28.8,29.3)); $('s4sun').style.opacity=cl(k); $('s4sun').style.transform=`scale(${(0.4+0.6*k)*(1+0.04*Math.sin(t*5))}) rotate(${t*20}deg)`;
+   $('s4sun').style.filter=`drop-shadow(0 0 ${40+20*Math.sin(t*4)}px #ffb000aa)`;
+   show($('s4a'),back(p(t,30.5,30.8)),40,0.7); show($('s4b'),back(p(t,31.2,31.5)),40,0.7);
+   show($('s4t'),back(p(t,32.5,32.8)),30,0.7);
+   [$('s4a'),$('s4b')].forEach(e=>e.style.borderColor=t>=31.8?'var(--bad)':'var(--line)');}
+
+  // S5 preocuparte
+  {show($('s5rng'),eo(p(t,35.2,35.6)),40,1);
+   $('s5ok').style.width=(eo(p(t,37.9,39.1))*58.3)+'%';
+   $('s5l0').style.opacity=cl(p(t,37.9,38.2)); $('s5l1').style.opacity=cl(p(t,38.4,38.7));
+   [[40.1,0],[42.4,1],[44.1,2]].forEach(([a,i])=>{show($('s5f'+i),back(p(t,a,a+0.3)),40,0.85)});
+   show($('s5go'),back(p(t,45.3,45.6)),20,0.7);
+   $('s5go').style.transform += t>46.3?` scale(${1+0.04*Math.max(0,Math.sin((t-46.3)*7))})`:'';}
+
+  // S6 ojo
+  {show($('s6bat'),eo(p(t,47.5,47.9)),30,1);
+   const v=lerp(1,0.55,eo(p(t,48.1,50.6))); $('s6bar').style.width=(v*100)+'%'; $('s6bar').style.background=heatCol(1-v+0.1);
+   const nf=Math.floor(eo(p(t,48.1,49.4))*5); $('s6fl').textContent='🔥'.repeat(nf)+(t>=49.0?'  ↓ vida útil':'');
+   $('s6fl').style.color='var(--bad)'; $('s6fl').style.fontSize= t>=49.0?'40px':'44px';
+   show($('s6tip'),back(p(t,50.8,51.1)),20,0.6);
+   show($('s6r0'),back(p(t,51.4,51.7)),40,0.85); show($('s6r1'),back(p(t,52.9,53.2)),40,0.85);}
+
+  // S7 CTA
+  {show($('s7save'),back(p(t,55.0,55.3)),20,0.7);
+   show($('s7com'),back(p(t,56.2,56.5)),40,0.95);
+   show($('s7fol'),back(p(t,58.8,59.1)),40,0.95);
+   const pulse = t>59.3? 1+0.05*Math.max(0,Math.sin((t-59.3)*6)) : 1; $('s7btn').style.transform=`scale(${pulse})`;
+   const done=t>61.0; $('s7btn').textContent=done?'Suscrito ✓':'Suscribirme'; $('s7btn').style.background=done?'var(--good)':'var(--acc)';}
+
+  capRender(t);
+  const pr=cl(t/DUR); $('progf').style.width=(pr*860)+'px'; $('progd').style.left=(pr*860-18)+'px';
+  $('time').textContent=`${fmt(t)} / ${fmt(DUR)}`;
+}
+const renderOld=render; // time-warp: map Ask Mono audio time -> original timeline
+const OLDS=WORDS.map(w=>w[1]/1000), NEWS=NEWSTARTS.map(x=>x/1000), NEWDUR=63;
+function warp(t){ if(t<=NEWS[0]) return t*OLDS[0]/Math.max(NEWS[0],1e-3);
+  for(let i=0;i<NEWS.length-1;i++){ if(t<NEWS[i+1]){ const a=NEWS[i],b=NEWS[i+1]; if(b-a<1e-3) continue; return OLDS[i]+(OLDS[i+1]-OLDS[i])*(t-a)/(b-a);} }
+  return OLDS[OLDS.length-1]+(t-NEWS[NEWS.length-1]); }
+function renderNew(t){ renderOld(warp(t)); const pr=cl(t/NEWDUR); $('progf').style.width=(pr*860)+'px'; $('progd').style.left=(pr*860-18)+'px'; $('time').textContent=`${fmt(t)} / ${fmt(NEWDUR)}`; }
+window.render=renderNew; renderNew(0);
+</script>
+</body></html>

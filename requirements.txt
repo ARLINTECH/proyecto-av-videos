@@ -1,0 +1,4 @@
+playwright==1.*
+faster-whisper>=1.1
+spekoai>=0.2.5
+mcp>=1.9

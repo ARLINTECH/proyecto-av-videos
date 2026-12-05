@@ -1,0 +1,5 @@
+# Guion de ejemplo. Copia esta carpeta a videos/NN-tema/ y cambia el texto.
+# {S1} {S2}… = dónde empieza cada escena · *palabra* = resaltada en naranja · | = corte de subtítulo
+[excited] {S1} ¿Sabías que tu *celular*| sabe más de ti… que tu mamá?|
+{S2} Cada día lo desbloqueas| unas *ochenta* veces.|
+{S3} Guárdalo| y *sígueme* para más curiosidades.|

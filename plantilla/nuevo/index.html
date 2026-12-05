@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#1b1b2a;font-family:-apple-system,'Helvetica Neue',sans-serif}
+svg text{font-family:-apple-system,'Helvetica Neue',sans-serif}
+.sc{transform-origin:540px 1000px}
+#cap{position:absolute;top:150px;left:50px;width:980px;text-align:center;font-weight:900;font-size:88px;line-height:1.08;color:#fff;letter-spacing:-1px;
+ text-shadow:0 7px 0 #1b1b2a,0 -4px 0 #1b1b2a,5px 0 0 #1b1b2a,-5px 0 0 #1b1b2a,5px 5px 0 #1b1b2a,-5px 5px 0 #1b1b2a,5px -4px 0 #1b1b2a,-5px -4px 0 #1b1b2a,0 14px 30px #0008}
+#cap b{color:#ff7a45;font-weight:900}
+#brand{position:absolute;bottom:70px;width:100%;text-align:center;font-family:Menlo,monospace;font-weight:700;font-size:28px;color:#fff;text-shadow:0 3px 0 #1b1b2a,2px 0 0 #1b1b2a,-2px 0 0 #1b1b2a}
+#brand b{color:#ff7a45}
+#prog{position:absolute;bottom:40px;left:140px;width:800px;height:8px;border-radius:4px;background:#ffffff40}
+#progf{height:8px;border-radius:4px;background:#ff7a45;width:0}
+</style></head><body>
+<svg id="stage" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="cap"></div>
+<div id="brand">@<b>proyecto</b>_av</div>
+<div id="prog"><div id="progf"></div></div>
+<script src="words.js"></script>
+<script>
+// Plantilla estilo nuevo. words.js (generado por GitHub) trae WORDS, KEYS, MARKS y DUR.
+// MARKS.S1, MARKS.S2… = segundo en que la voz llega a la marca {S1}, {S2}… del guion.txt
+const DUR=window.DUR||60;
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const p=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const back=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const lerp=(a,b,x)=>a+(b-a)*x;
+const INK='#1b1b2a', ACC='#ff7a45', GRN='#5dff9a', RED='#ff4d5e';
+const O=`stroke="${INK}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"`;
+const M=k=>(window.MARKS&&MARKS[k]!=null)?MARKS[k]:0;
+
+// ---------- escenas: cada una empieza en su marca del guion ----------
+const ORDEN=['S1','S2','S3'];
+const SC=ORDEN.map((k,i)=>({a:i?M(k):0,b:i<ORDEN.length-1?M(ORDEN[i+1]):DUR}));
+let html='';
+html+=`<g class="sc" id="sc0"><rect width="1080" height="1920" fill="#2c3550"/><circle cx="540" cy="1050" r="420" fill="#3b4a70"/>
+ <g id="s0a"><circle r="160" fill="${ACC}" ${O}/><text y="40" font-size="120" font-weight="900" text-anchor="middle" fill="${INK}">?</text></g></g>`;
+html+=`<g class="sc" id="sc1"><rect width="1080" height="1920" fill="#e8c9a0"/>
+ <g id="s1a"><rect x="-220" y="-140" width="440" height="280" rx="30" fill="#fffdf6" ${O}/><text y="30" font-size="90" font-weight="900" text-anchor="middle" fill="${INK}">DATO</text></g></g>`;
+html+=`<g class="sc" id="sc2"><rect width="1080" height="1920" fill="#8fc1d4"/>
+ <g id="s2a"><rect x="-300" y="-80" width="600" height="160" rx="36" fill="${ACC}" ${O}/><text y="25" font-size="64" font-weight="900" text-anchor="middle" fill="${INK}">Sígueme</text></g></g>`;
+$('stage').innerHTML=html;
+
+// ---------- subtítulos por frase ----------
+const W=WORDS.map(([w,s,e])=>({br:w.endsWith('|'),w:w.replace('|',''),s:s/1000,e:e/1000}));
+const G=[];let cur=[];W.forEach((x,i)=>{cur.push(i);if(x.br){G.push(cur);cur=[]}});if(cur.length)G.push(cur);
+function capRender(t){
+ let gi=-1;for(let i=0;i<G.length;i++){if(W[G[i][0]].s<=t+0.03)gi=i}
+ if(gi<0||t>W[W.length-1].e+0.6){$('cap').style.opacity=0;return}
+ const g=G[gi],g0=W[g[0]].s,k=back(p(t,g0-0.03,g0+0.15));
+ $('cap').style.opacity=cl(k*1.3); $('cap').style.transform=`scale(${0.75+0.25*k}) rotate(${(1-cl(k))*-3}deg)`;
+ $('cap').innerHTML=g.map(i=>KEYS.has(W[i].w)?`<b>${W[i].w}</b>`:W[i].w).join(' ');
+}
+
+// ---------- helpers de animación ----------
+const T=(id,x,y,s=1,r=0)=>{const e=$(id);if(e)e.setAttribute('transform',`translate(${x},${y}) scale(${s}) rotate(${r})`)};
+const pop=(id,t,a,x,y,s0=1)=>{const k=back(p(t,a,a+0.35));const e=$(id);e.style.opacity=cl(k*1.5);e.setAttribute('transform',`translate(${x},${y}) scale(${Math.max(0.001,k)*s0})`)};
+const fade=(id,v)=>{$(id).style.opacity=v};
+function typeText(id,lines,t,a,b,cps=null,size=22,col=GRN){
+ const all=lines.join('\n');const n=Math.floor(cl((t-a)/(b-a))*all.length);let shown=all.slice(0,n).split('\n');
+ const cur=(t*2%1)<0.5?'█':'';
+ $(id).innerHTML=shown.map((l,i)=>`<text x="0" y="${i*size*1.35}" font-size="${size}" font-family="Menlo,monospace" font-weight="700" fill="${col}">${l.replace(/&/g,'&amp;').replace(/</g,'&lt;')}${i===shown.length-1?cur:''}</text>`).join('');
+}
+
+function render(t){
+ SC.forEach((s,i)=>{const fi=i===0?1:eo(p(t,s.a,s.a+0.3)),fo=i===SC.length-1?0:p(t,s.b-0.12,s.b+0.18);const o=fi*(1-fo);
+  const e=$('sc'+i);e.style.display=o<=0.001?'none':'inline';e.style.opacity=o;
+  const push=1+0.05*p(t,s.a,s.b)+(1-fi)*0.08;e.style.transform=`scale(${push})`;});
+ pop('s0a',t,0.1,540,1050); pop('s1a',t,M('S2')+0.2,540,1000); pop('s2a',t,M('S3')+0.3,540,1000);
+ capRender(t);
+ $('progf').style.width=(cl(t/DUR)*800)+'px';
+}
+window.render=render; render(0);
+</script></body></html>

@@ -1,0 +1,47 @@
+name: Publicar en Instagram
+# Cada hora revisa si hay un video aprobado cuya hora de publicación ya llegó.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "publicar = publicar lo que toque · ver = solo mostrar · probar = probar conexión con Windsor"
+        type: choice
+        options: [publicar, ver, probar]
+        default: ver
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q "mcp>=1.9"
+      - name: Publicar
+        env:
+          WINDSOR_API_KEY: ${{ secrets.WINDSOR_API_KEY }}
+          MODO: ${{ inputs.modo || 'publicar' }}
+        run: |
+          case "$MODO" in
+            probar) python scripts/windsor.py probar ;;
+            ver) python scripts/publicar.py --ver ;;
+            *) python scripts/publicar.py ;;
+          esac
+      - name: Guardar estado
+        if: always()
+        run: |
+          git config user.name "proyecto-av-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add videos
+          git diff --cached --quiet || (git commit -q -m "Publicado en Instagram [bot]" && git pull -q --rebase && git push -q)
