@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: publicar
@@ -22,6 +23,8 @@ jobs:
   publicar:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      HAY_DROPBOX: ${{ secrets.DROPBOX_REFRESH_TOKEN != '' && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,6 +32,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -q "mcp>=1.9"
       - name: Publicar
+        id: pub
         env:
           WINDSOR_API_KEY: ${{ secrets.WINDSOR_API_KEY }}
           MODO: ${{ inputs.modo || 'publicar' }}
@@ -38,6 +42,13 @@ jobs:
             ver) python scripts/publicar.py --ver ;;
             *) python scripts/publicar.py ;;
           esac
+      - name: Producir primero si falta el video en Dropbox
+        if: steps.pub.outputs.producir == '1' && env.HAY_DROPBOX != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh run list -w producir.yml -s in_progress -L 1 | grep -q .; then echo "Ya se está produciendo"; \
+          else gh workflow run producir.yml && echo "Lancé 'Producir videos'; se publicará en la próxima revisión."; fi
       - name: Guardar estado
         if: always()
         run: |

@@ -33,6 +33,9 @@ def main():
             continue
         if not est.get("dropbox_url"):
             print(f"[{n}] aprobado pero aún sin video en Dropbox")
+            pendiente = os.environ.get("GITHUB_OUTPUT")
+            if pendiente:
+                open(pendiente, "a").write("producir=1\n")
             continue
         if solo_ver:
             print(f"[{n}] SE PUBLICARÍA AHORA: {est['dropbox_url']}")
