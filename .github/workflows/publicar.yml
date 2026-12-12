@@ -47,7 +47,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh run list -w producir.yml -s in_progress -L 1 | grep -q .; then echo "Ya se está produciendo"; \
+          ultima=$(gh run list -w producir.yml -L 1 --json createdAt -q '.[0].createdAt' || true)
+          if [ -n "$ultima" ] && [ $(( $(date +%s) - $(date -d "$ultima" +%s) )) -lt 21600 ]; then
+            echo "Producir corrió hace menos de 6 horas; no lo lanzo otra vez (revisa si falló)."
           else gh workflow run producir.yml && echo "Lancé 'Producir videos'; se publicará en la próxima revisión."; fi
       - name: Guardar estado
         if: always()
