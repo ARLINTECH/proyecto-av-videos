@@ -1,0 +1,10 @@
+# 06 — Estafas con voces clonadas por IA en Navidad (~44 s)
+# Fuentes: McAfee vía El Heraldo (dic 2025); FBI IC3 2025 vía Malwarebytes (jun 2026); Fortune (oct 2026); FTC
+[excited] {S1} Te llama tu mamá.| Está llorando.| Es su voz…| pero no es *ella*.|
+{S2} Con solo *3* *segundos* de audio,| una inteligencia artificial| puede copiar una voz| con 85 por ciento de parecido.|
+{S3} Un video en TikTok,| una nota de voz en WhatsApp…| con eso *basta*.|
+{S4} Y en *Navidad* atacan más,| porque estamos apurados,| emotivos| y mandando dinero.|
+{S5} El FBI reportó que en 2025| los estadounidenses perdieron| casi *900* *millones* de dólares| en estafas con IA.|
+{S6} ¿Cómo la detectas?| *Urgencia* extrema.| Te pide dinero ya,| por transferencia, cripto o tarjetas de regalo.| Y no te deja colgar.|
+{S7} La defensa:| *cuelga*| y llama tú al número de siempre.| Y hoy mismo,| crea una *palabra* *secreta*| con tu familia.|
+{S8} Si no se sabe la palabra…| no es tu familia.| Mándale esto| a quien más *quieres*.|
