@@ -57,7 +57,7 @@ def accion(action, params):
 
 def buscar_id(txt):
     for clave in ("media_id", "id"):
-        m = re.search(rf'"{clave}"\s*:\s*"?(\d{{6,}})', txt)
+        m = re.search(rf'"{clave}"\s*:\s*"?(\d{{6,}})', txt) or re.search(r'[Mm]edia[ _]?id\W{0,3}(\d{6,})', txt)
         if m:
             return m.group(1)
     return None

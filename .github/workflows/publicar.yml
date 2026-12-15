@@ -2,7 +2,7 @@ name: Publicar en Instagram
 # Cada hora revisa si hay un video aprobado cuya hora de publicación ya llegó.
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
     inputs:
       modo:
