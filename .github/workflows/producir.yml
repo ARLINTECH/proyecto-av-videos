@@ -1,5 +1,5 @@
 name: Producir videos
-# Hace la voz, los subtítulos, la animación y sube el MP4 a Dropbox.
+# Hace la voz, los subtítulos, la animación y publica el MP4 en GitHub Pages (rama publico).
 # Corre sola cuando cambia algo en videos/, o a mano desde la pestaña Actions.
 on:
   push:
@@ -54,12 +54,15 @@ jobs:
           path: ~/.cache/huggingface
           key: whisper-small
 
+      - name: Identidad del bot para git
+        run: |
+          git config --global user.name "proyecto-av-bot"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
       - name: Producir
+        timeout-minutes: 60
         env:
           SPEKO_API_KEY: ${{ secrets.SPEKO_API_KEY }}
-          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
-          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
-          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
           FORZAR: ${{ inputs.forzar && '1' || '0' }}
         run: python scripts/producir.py ${{ inputs.video }}
 
@@ -69,7 +72,7 @@ jobs:
           git config user.name "proyecto-av-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add videos
-          git diff --cached --quiet || (git commit -q -m "Videos producidos [bot]" && git pull -q --rebase && git push -q)
+          git diff --cached --quiet || (git commit -q -m "Videos producidos [bot]" && git pull -q --rebase origin main && git push -q origin HEAD:main)
 
       - name: Videos listos para descargar
         if: always()

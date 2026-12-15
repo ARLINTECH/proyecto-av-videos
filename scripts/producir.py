@@ -1,8 +1,8 @@
-"""Produce los videos que cambiaron: voz -> words.js -> render -> Dropbox -> estado.json.
+"""Produce los videos que cambiaron: voz -> words.js -> render -> enlace público (GitHub Pages) -> estado.json.
 
 python scripts/producir.py                 -> todos los videos con cambios
 python scripts/producir.py videos/05-x     -> solo ese
-Variable SIN_DROPBOX=1 para probar sin subir.
+Variable SIN_SUBIR=1 para probar sin subir.
 """
 import glob, hashlib, json, os, subprocess, sys
 from datetime import datetime, timezone
@@ -39,8 +39,7 @@ def producir(carpeta):
     est_p = os.path.join(carpeta, "estado.json")
     est = leer(est_p)
     f = firma(carpeta)
-    hay_dropbox = all(os.environ.get(k, "").strip() for k in ("DROPBOX_APP_KEY", "DROPBOX_APP_SECRET", "DROPBOX_REFRESH_TOKEN"))
-    if est.get("firma") == f and (est.get("dropbox_url") or not hay_dropbox) and os.environ.get("FORZAR") != "1":
+    if est.get("firma") == f and est.get("video_url") and os.environ.get("FORZAR") != "1":
         print(f"[{nombre}] sin cambios, no se vuelve a renderizar.")
         return
     mp4 = os.path.join(RAIZ, "salida", f"proyecto_av_{nombre}.mp4")
@@ -50,15 +49,13 @@ def producir(carpeta):
     # portada para ver el resultado directamente en GitHub
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "6", "-i", mp4, "-frames:v", "1",
                     "-vf", "scale=540:-1", "-q:v", "4", os.path.join(carpeta, "portada.jpg")], check=False)
-    faltan = [k for k in ("DROPBOX_APP_KEY", "DROPBOX_APP_SECRET", "DROPBOX_REFRESH_TOKEN") if not os.environ.get(k, "").strip()]
-    if os.environ.get("SIN_DROPBOX") == "1" or faltan:
-        print(f"[{nombre}] AVISO: no se sube a Dropbox (faltan {', '.join(faltan) or 'nada, SIN_DROPBOX=1'}). "
-              "El MP4 queda en Actions > videos-mp4.")
-        est.pop("dropbox_url", None)
+    if os.environ.get("SIN_SUBIR") == "1":
+        est.pop("video_url", None)
     else:
-        from dropbox_api import enlace
-        est["dropbox_url"] = enlace(mp4)
-        print(f"[{nombre}] Dropbox: {est['dropbox_url']}")
+        from enlace_publico import enlace
+        est["video_url"] = enlace(mp4)
+        print(f"[{nombre}] Enlace público: {est['video_url']}")
+    est.pop("dropbox_url", None)
     json.dump(est, open(est_p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
 

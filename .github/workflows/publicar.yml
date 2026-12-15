@@ -23,8 +23,6 @@ jobs:
   publicar:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      HAY_DROPBOX: ${{ secrets.DROPBOX_REFRESH_TOKEN != '' && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,8 +40,8 @@ jobs:
             ver) python scripts/publicar.py --ver ;;
             *) python scripts/publicar.py ;;
           esac
-      - name: Producir primero si falta el video en Dropbox
-        if: steps.pub.outputs.producir == '1' && env.HAY_DROPBOX != ''
+      - name: Producir primero si falta el enlace del video
+        if: steps.pub.outputs.producir == '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

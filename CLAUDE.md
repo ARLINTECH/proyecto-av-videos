@@ -6,7 +6,7 @@ Arlin escribe en español: responde en español. Marca @proyecto_av (tecnología
 1. Guion aprobado por Arlin → crea `videos/NN-tema/` copiando `plantilla/nuevo/` (guion.txt, index.html, publicar.json).
 2. `guion.txt`: 35–70 s, gancho en el primer segundo, frases cortas con "…" para suspenso, datos verificables, cierre con pregunta. Marca escenas con `{S1}`, `{S2}`…, palabras clave con `*palabra*`, cortes de subtítulo con `|`. Empieza con `[excited]`.
 3. `index.html`: escenas ilustradas (estilo de `plantilla/estilo_nuevo_referencia.html`: mundo plano con contorno grueso, cámara que se acerca, etiquetas blancas, subtítulos grandes arriba con palabra naranja). Usa `M('S2')` (= `MARKS.S2`) para los tiempos, nunca segundos fijos, así cuadra con la voz que genere GitHub. `render(t)` debe ser determinista.
-4. Push a `main` → el workflow **Producir videos** genera voz (Speko, Ask Mono `ElLTxvmpawbzjs3bh2HE`, `eleven_v3_conversational`), `words.js` (faster-whisper alineado con el guion), renderiza (Playwright + ffmpeg), sube a Dropbox y escribe `estado.json`.
+4. Push a `main` → el workflow **Producir videos** genera voz (Speko, Ask Mono `ElLTxvmpawbzjs3bh2HE`, `eleven_v3_conversational`), `words.js` (faster-whisper alineado con el guion), renderiza (Playwright + ffmpeg), sube el MP4 a la rama `publico` (GitHub Pages, repo público) y escribe `estado.json`.
 5. Publicar solo cuando Arlin lo apruebe: `publicar.json` → `"aprobado": true` y `"publicar_en"`. El workflow **Publicar en Instagram** corre cada hora (un Reel por corrida, `is_ai_generated: true`, hashtags en comentario).
 
 ## Reglas
