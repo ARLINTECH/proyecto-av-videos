@@ -54,6 +54,8 @@ def main():
         if hechos:  # un Reel por corrida, para no saturar la cuenta
             print(f"[{n}] queda para la próxima corrida")
             continue
+        est["publicado"] = ahora.isoformat(timespec="seconds")  # se marca antes por si algo falla después
+        json.dump(est, open(ep, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
         r = publicar_reel(url, pub["caption"], pub.get("hashtags"))
         est.update({"publicado": ahora.isoformat(timespec="seconds"), "media_id": r.get("media_id"),
                     "permalink": r.get("permalink"), "respuesta_windsor": r.get("respuesta")})

@@ -31,8 +31,9 @@ async def _llamar(fn):
 
 def _texto(res):
     partes = [c.text for c in res.content if getattr(c, "text", None)]
-    if getattr(res, "structuredContent", None):
-        partes.insert(0, json.dumps(res.structuredContent))
+    sc = getattr(res, "structured_content", None) or getattr(res, "structuredContent", None)
+    if sc:
+        partes.insert(0, json.dumps(sc))
     return "\n".join(partes)
 
 
@@ -48,7 +49,7 @@ def accion(action, params):
         res = await s.call_tool(_herramienta(hs, "execute_action"),
                                 {"connector": "instagram", "account": CUENTA_IG, "action": action, "params": params})
         txt = _texto(res)
-        if res.isError:
+        if getattr(res, "is_error", None) or getattr(res, "isError", None):
             sys.exit(f"Windsor devolvió un error en {action}: {txt}")
         return txt
     return asyncio.run(_llamar(fn))
