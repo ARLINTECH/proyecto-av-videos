@@ -10,13 +10,20 @@ CUENTA_IG = os.environ.get("IG_ACCOUNT_ID", "17841479811735130")  # @proyecto_av
 
 async def _llamar(fn):
     from mcp import ClientSession
-    from mcp.client.streamable_http import streamablehttp_client
+    import mcp.client.streamable_http as sh
     key = os.environ.get("WINDSOR_API_KEY", "").strip()
     if not key:
         sys.exit("Falta el secreto WINDSOR_API_KEY en GitHub.")
-    async with streamablehttp_client(URL, headers={"Authorization": f"Bearer {key}"}, timeout=120,
-                                     sse_read_timeout=600) as (r, w, _):
-        async with ClientSession(r, w) as s:
+    headers = {"Authorization": f"Bearer {key}"}
+    if hasattr(sh, "streamable_http_client"):  # mcp >= 2
+        cliente = sh.create_mcp_http_client(headers=headers)
+        async with cliente, sh.streamable_http_client(URL, http_client=cliente) as streams:
+            async with ClientSession(streams[0], streams[1]) as s:
+                await s.initialize()
+                herramientas = {t.name: t for t in (await s.list_tools()).tools}
+                return await fn(s, herramientas)
+    async with sh.streamablehttp_client(URL, headers=headers, timeout=120, sse_read_timeout=600) as streams:
+        async with ClientSession(streams[0], streams[1]) as s:
             await s.initialize()
             herramientas = {t.name: t for t in (await s.list_tools()).tools}
             return await fn(s, herramientas)
