@@ -31,6 +31,10 @@ def leer(p, defecto=None):
 
 def producir(carpeta):
     nombre = os.path.basename(carpeta)
+    necesita_voz = os.path.exists(os.path.join(carpeta, "guion.txt")) and not os.path.exists(os.path.join(carpeta, "voz.wav"))
+    if necesita_voz and not os.environ.get("SPEKO_API_KEY", "").strip():
+        print(f"[{nombre}] AVISO: falta el secreto SPEKO_API_KEY para hacer la voz; se salta por ahora.")
+        return
     if not os.path.exists(os.path.join(carpeta, "index.html")):
         print(f"[{nombre}] sin index.html todavía: solo genero la voz y los tiempos.")
         subprocess.run([sys.executable, os.path.join(RAIZ, "scripts/voz.py"), carpeta], check=True)
