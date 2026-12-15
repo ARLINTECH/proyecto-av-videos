@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#1b1b2a;font-family:-apple-system,'Helvetica Neue',sans-serif}
+svg text{font-family:-apple-system,'Helvetica Neue',sans-serif}
+.sc{transform-origin:540px 1000px}
+#cap{position:absolute;top:150px;left:50px;width:980px;text-align:center;font-weight:900;font-size:88px;line-height:1.08;color:#fff;letter-spacing:-1px;
+ text-shadow:0 7px 0 #1b1b2a,0 -4px 0 #1b1b2a,5px 0 0 #1b1b2a,-5px 0 0 #1b1b2a,5px 5px 0 #1b1b2a,-5px 5px 0 #1b1b2a,5px -4px 0 #1b1b2a,-5px -4px 0 #1b1b2a,0 14px 30px #0008}
+#cap b{color:#ff7a45;font-weight:900}
+#brand{position:absolute;bottom:70px;width:100%;text-align:center;font-family:Menlo,monospace;font-weight:700;font-size:28px;color:#fff;text-shadow:0 3px 0 #1b1b2a,2px 0 0 #1b1b2a,-2px 0 0 #1b1b2a}
+#brand b{color:#ff7a45}
+#prog{position:absolute;bottom:40px;left:140px;width:800px;height:8px;border-radius:4px;background:#ffffff40}
+#progf{height:8px;border-radius:4px;background:#ff7a45;width:0}
+</style></head><body>
+<svg id="stage" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="cap"></div>
+<div id="brand">@<b>proyecto</b>_av</div>
+<div id="prog"><div id="progf"></div></div>
+<script src="words.js"></script>
+<script>
+// Plantilla estilo nuevo. words.js (generado por GitHub) trae WORDS, KEYS, MARKS y DUR.
+// MARKS.S1, MARKS.S2… = segundo en que la voz llega a la marca {S1}, {S2}… del guion.txt
+const DUR=window.DUR||60;
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const p=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const back=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const lerp=(a,b,x)=>a+(b-a)*x;
+const INK='#1b1b2a', ACC='#ff7a45', GRN='#5dff9a', RED='#ff4d5e';
+const O=`stroke="${INK}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"`;
+const M=k=>(window.MARKS&&MARKS[k]!=null)?MARKS[k]:0;
+
+// ---------- piezas ----------
+function phone(x,y,s,id,scr='#fff'){return `<g id="${id}" transform="translate(${x},${y}) scale(${s})">
+ <rect x="-170" y="-330" width="340" height="660" rx="48" fill="#2a2d3a" ${O}/>
+ <rect id="${id}scr" x="-145" y="-295" width="290" height="590" rx="30" fill="${scr}" stroke="${INK}" stroke-width="4"/>
+ <rect x="-45" y="-318" width="90" height="14" rx="7" fill="${INK}"/></g>`}
+function lbl(x,y,text,id,dot=ACC){return `<g id="${id}" transform="translate(${x},${y})"><g>
+ <rect x="0" y="-38" width="${text.length*21+84}" height="72" rx="18" fill="#fffdf6" ${O} stroke-width="5"/>
+ <circle cx="34" cy="-2" r="11" fill="${dot}" stroke="${INK}" stroke-width="4"/>
+ <text x="60" y="10" font-size="34" font-weight="800" fill="${INK}">${text}</text></g></g>`}
+function sea(top){return `<rect width="1080" height="1920" fill="#0f4c6e"/><rect y="${top}" width="1080" height="${1920-top}" fill="#0b3550"/>
+ <path d="M0 1620 Q270 1560 540 1620 T1080 1620 V1920 H0Z" fill="#c9a66b" ${O}/>
+ ${Array.from({length:14},(_,i)=>`<circle class="bub" data-i="${i}" r="${6+i%4*3}" fill="none" stroke="#bfe6ff" stroke-width="4"/>`).join('')}`}
+function card(id){return `<g id="${id}"><g><rect x="-420" y="-90" width="840" height="180" rx="36" fill="#1b1b2a" ${O}/>
+  <rect x="-380" y="-55" width="110" height="110" rx="24" fill="${ACC}"/><text x="-325" y="20" font-size="52" font-weight="900" text-anchor="middle" fill="${INK}">AV</text>
+  <text x="-240" y="-5" font-size="40" font-weight="800" fill="#fff" font-family="Menlo,monospace">@proyecto_av</text>
+  <text x="-240" y="40" font-size="24" font-weight="600" fill="#9a9aa8">Tecnología · IA · Curiosidades</text>
+  <g id="${id}btn" transform="translate(290,0)"><rect x="-100" y="-36" width="200" height="72" rx="18" fill="${ACC}"/><text id="${id}bt" x="0" y="12" font-size="30" font-weight="900" text-anchor="middle" fill="${INK}">Seguir</text></g></g></g>`}
+// mapa simple del Caribe (formas aproximadas, solo ilustrativas)
+const ISLA='M-210 -10 Q-170 -70 -80 -60 Q-20 -90 40 -60 Q120 -80 190 -40 Q230 0 180 30 Q100 60 20 40 Q-60 70 -130 40 Q-200 40 -210 -10Z';
+
+// ---------- escenas ----------
+const ORDEN=['S1','S2','S3','S4','S5','S6','S7','S8'];
+const SC=ORDEN.map((k,i)=>({a:i?M(k):0,b:i<ORDEN.length-1?M(ORDEN[i+1]):DUR}));
+let html='';
+// S1: celular que se hunde al océano
+html+=`<g class="sc" id="sc0">${sea(700)}<rect width="1080" height="700" fill="#8fd0ef"/><path d="M0 700 Q135 670 270 700 T540 700 T810 700 T1080 700" fill="none" stroke="#fff" stroke-width="10"/>
+ ${phone(540,900,0.9,'s0p','#6bb8ff')}${lbl(250,1500,'Viene del fondo del mar','s0l')}</g>`;
+// S2: cable brillante sobre el lecho
+html+=`<g class="sc" id="sc1">${sea(0)}
+ <path id="s1c" d="M-40 1500 Q300 1380 540 1480 T1120 1440" fill="none" stroke="#ffd36b" stroke-width="34" stroke-linecap="round"/>
+ <path d="M-40 1500 Q300 1380 540 1480 T1120 1440" fill="none" stroke="${INK}" stroke-width="6"/>
+ ${Array.from({length:6},(_,i)=>`<circle class="s1d" data-i="${i}" r="14" fill="#fff"/>`).join('')}
+ <g id="s1n" transform="translate(540,800)"><rect x="-230" y="-110" width="460" height="200" rx="40" fill="#fffdf6" ${O}/><text y="30" font-size="110" font-weight="900" text-anchor="middle" fill="${ACC}">99%</text></g>
+ <g id="s1x" transform="translate(820,1130)"><text font-size="110" text-anchor="middle">🛰️</text><path d="M-70 -70 L70 50 M70 -70 L-70 50" stroke="${RED}" stroke-width="18" stroke-linecap="round"/></g></g>`;
+// S3: globo envuelto en líneas
+html+=`<g class="sc" id="sc2"><rect width="1080" height="1920" fill="#14213d"/>
+ <g transform="translate(540,1000)"><circle r="360" fill="#2f6fa0" ${O}/>
+  <path d="M-200 -200 Q-120 -260 -40 -220 Q0 -140 -80 -90 Q-180 -60 -220 -120Z M60 -60 Q160 -120 240 -40 Q260 60 160 120 Q80 100 60 20Z M-160 120 Q-80 100 -40 180 Q-80 260 -170 220Z" fill="#7fd39b" stroke="${INK}" stroke-width="5"/>
+  ${Array.from({length:9},(_,i)=>`<ellipse class="s2c" data-i="${i}" rx="360" ry="${60+i*30}" transform="rotate(${i*20-80})" fill="none" stroke="#ffd36b" stroke-width="7"/>`).join('')}</g>
+ <g id="s2n" transform="translate(540,420)"><rect x="-260" y="-80" width="520" height="150" rx="34" fill="#fffdf6" ${O}/><text id="s2nt" y="25" font-size="72" font-weight="900" text-anchor="middle" fill="${INK}">+500 cables</text></g>
+ ${lbl(240,1560,'1,7 millones de km','s2l')}</g>`;
+// S4: mapa con cables que tocan la isla
+html+=`<g class="sc" id="sc3"><rect width="1080" height="1920" fill="#1e5f86"/>
+ <g transform="translate(560,960) scale(1.6)"><path d="${ISLA}" fill="#7fd39b" ${O}/><circle id="s3pc" cx="185" cy="-5" r="12" fill="${ACC}" stroke="${INK}" stroke-width="4"/></g>
+ ${[['M-50 500 Q300 600 420 880','ARCOS-1'],['M1130 400 Q900 600 760 860','Antillas I'],['M1130 1500 Q950 1250 820 1060','Fibralink'],['M1130 1150 Q1000 1000 860 960','SAm-1 · Punta Cana']].map(([d,n],i)=>`<path class="s3c" data-i="${i}" d="${d}" fill="none" stroke="#ffd36b" stroke-width="14" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1"/>`).join('')}
+ ${lbl(170,1600,'RD conectada','s3l',GRN)}
+ <g id="s3k">${['ARCOS-1','Antillas I','Fibralink','SAm-1 · Punta Cana'].map((n,i)=>`<text class="s3t" x="80" y="${1300+i*60}" font-size="40" font-weight="800" fill="#fff">• ${n}</text>`).join('')}</g></g>`;
+// S5: puerto digital iluminándose
+html+=`<g class="sc" id="sc4"><rect width="1080" height="1920" fill="#1b2340"/>
+ <rect x="0" y="1300" width="1080" height="620" fill="#0f4c6e"/><path d="M0 1300 H1080" ${O}/>
+ <g id="s4b" transform="translate(540,1100)"><rect x="-300" y="-300" width="600" height="420" rx="30" fill="#9aa3ae" ${O}/>
+  ${Array.from({length:12},(_,i)=>`<rect class="s4w" data-i="${i}" x="${-250+(i%4)*130}" y="${-250+Math.floor(i/4)*120}" width="90" height="70" rx="10" fill="#3a3f4b" stroke="${INK}" stroke-width="4"/>`).join('')}</g>
+ <g id="s4m" transform="translate(540,520)"><rect x="-300" y="-90" width="600" height="170" rx="36" fill="#fffdf6" ${O}/><text y="20" font-size="62" font-weight="900" text-anchor="middle" fill="${INK}">+US$500 millones</text></g>
+ ${lbl(190,1560,'Puerto digital · feb 2026','s4l')}</g>`;
+// S6: cuatro cables llegando a la costa
+html+=`<g class="sc" id="sc5"><rect width="1080" height="1920" fill="#0f4c6e"/>
+ <path d="M0 1250 Q300 1180 540 1240 T1080 1220 V1920 H0Z" fill="#e8c9a0" ${O}/>
+ ${[0,1,2,3].map(i=>`<path class="s5c" data-i="${i}" d="M${160+i*250} -20 Q${200+i*240} 700 ${340+i*140} 1240" fill="none" stroke="#ffd36b" stroke-width="16" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1"/>`).join('')}
+ <g id="s5n" transform="translate(540,1480)"><circle r="120" fill="${ACC}" ${O}/><text y="40" font-size="130" font-weight="900" text-anchor="middle" fill="${INK}">4</text></g>
+ ${lbl(170,1700,'Primer puerto de Google en Latam','s5l',GRN)}</g>`;
+// S7: ancla cae sobre el cable
+html+=`<g class="sc" id="sc6">${sea(0)}
+ <path d="M-40 1500 Q300 1420 540 1480 T1120 1460" fill="none" stroke="#ffd36b" stroke-width="30" stroke-linecap="round"/>
+ <path d="M540 -20 V0" id="s6r" stroke="#6b7280" stroke-width="10"/>
+ <g id="s6a"><path d="M0 -160 V120 M-120 40 Q-110 150 0 160 Q110 150 120 40 M-60 -100 H60" fill="none" stroke="#9aa3ae" stroke-width="26" stroke-linecap="round"/><circle cy="-180" r="30" fill="none" stroke="#9aa3ae" stroke-width="16"/></g>
+ <g id="s6n" transform="translate(540,520)"><rect x="-320" y="-90" width="640" height="170" rx="36" fill="#fffdf6" ${O}/><text y="22" font-size="64" font-weight="900" text-anchor="middle" fill="${RED}">150–200 al año</text></g>
+ ${lbl(240,1700,'Casi siempre por culpa humana','s6l',RED)}</g>`;
+// S8: pantalla "cargando…" + seguir
+html+=`<g class="sc" id="sc7"><rect width="1080" height="1920" fill="#2c3550"/>
+ ${phone(540,820,1,'s7p','#e9eef5')}
+ <g id="s7sp" transform="translate(540,800)"><circle r="70" fill="none" stroke="#cfd6e2" stroke-width="18"/><path d="M0 -70 A70 70 0 0 1 70 0" fill="none" stroke="${ACC}" stroke-width="18" stroke-linecap="round"/></g>
+ <text x="540" y="950" font-size="40" font-weight="800" text-anchor="middle" fill="${INK}">cargando…</text>
+ ${card('s7c')}</g>`;
+$('stage').innerHTML=html;
+
+// ---------- subtítulos por frase ----------
+const W=WORDS.map(([w,s,e])=>({br:w.endsWith('|'),w:w.replace('|',''),s:s/1000,e:e/1000}));
+const G=[];let cur=[];W.forEach((x,i)=>{cur.push(i);if(x.br){G.push(cur);cur=[]}});if(cur.length)G.push(cur);
+function capRender(t){
+ let gi=-1;for(let i=0;i<G.length;i++){if(W[G[i][0]].s<=t+0.03)gi=i}
+ if(gi<0||t>W[W.length-1].e+0.6){$('cap').style.opacity=0;return}
+ const g=G[gi],g0=W[g[0]].s,k=back(p(t,g0-0.03,g0+0.15));
+ $('cap').style.opacity=cl(k*1.3); $('cap').style.transform=`scale(${0.75+0.25*k}) rotate(${(1-cl(k))*-3}deg)`;
+ $('cap').innerHTML=g.map(i=>KEYS.has(W[i].w)?`<b>${W[i].w}</b>`:W[i].w).join(' ');
+}
+
+// ---------- helpers de animación ----------
+const T=(id,x,y,s=1,r=0)=>{const e=$(id);if(e)e.setAttribute('transform',`translate(${x},${y}) scale(${s}) rotate(${r})`)};
+const pop=(id,t,a,x,y,s0=1)=>{const k=back(p(t,a,a+0.35));const e=$(id);e.style.opacity=cl(k*1.5);e.setAttribute('transform',`translate(${x},${y}) scale(${Math.max(0.001,k)*s0})`)};
+const fade=(id,v)=>{$(id).style.opacity=v};
+function typeText(id,lines,t,a,b,cps=null,size=22,col=GRN){
+ const all=lines.join('\n');const n=Math.floor(cl((t-a)/(b-a))*all.length);let shown=all.slice(0,n).split('\n');
+ const cur=(t*2%1)<0.5?'█':'';
+ $(id).innerHTML=shown.map((l,i)=>`<text x="0" y="${i*size*1.35}" font-size="${size}" font-family="Menlo,monospace" font-weight="700" fill="${col}">${l.replace(/&/g,'&amp;').replace(/</g,'&lt;')}${i===shown.length-1?cur:''}</text>`).join('');
+}
+
+function render(t){
+ SC.forEach((s,i)=>{const fi=i===0?1:eo(p(t,s.a,s.a+0.3)),fo=i===SC.length-1?0:p(t,s.b-0.12,s.b+0.18);const o=fi*(1-fo);
+  const e=$('sc'+i);e.style.display=o<=0.001?'none':'inline';e.style.opacity=o;
+  const push=1+0.06*p(t,s.a,s.b)+(1-fi)*0.08;e.style.transform=`scale(${push})`;});
+ const S=M, mid=(k1,k2,f)=>lerp(S(k1),S(k2)||S(k1)+6,f);
+ document.querySelectorAll('.bub').forEach(e=>{const i=+e.dataset.i;const ph=(t*0.25+i/14)%1;e.setAttribute('cx',80+((i*211)%920)+Math.sin(t*2+i)*12);e.setAttribute('cy',1600-ph*1500);e.style.opacity=0.6*(1-ph);});
+ // S1: el celular se hunde
+ {const b=S('S2')||4;const k=eo(p(t,0.6,b-0.3));T('s0p',540,lerp(560,1250,k),0.9,Math.sin(t*2)*6);pop('s0l',t,mid('S1','S2',0.55),250,1500);}
+ // S2
+ {const a=S('S2'),b=S('S3')||a+6;document.querySelectorAll('.s1d').forEach(e=>{const i=+e.dataset.i;const ph=((t-a)*0.4+i/6)%1;const x=lerp(-40,1120,ph);e.setAttribute('cx',x);e.setAttribute('cy',1480-40*Math.sin(ph*Math.PI*2));});
+  pop('s1x',t,a+0.2,820,1130);pop('s1n',t,lerp(a,b,0.3),540,800);}
+ // S3
+ {const a=S('S3'),b=S('S4')||a+5;document.querySelectorAll('.s2c').forEach(e=>{const i=+e.dataset.i;e.style.opacity=p(t,a+0.2+i*0.15,a+0.4+i*0.15);e.setAttribute('transform',`rotate(${i*20-80+t*6})`);});
+  pop('s2n',t,a+0.2,540,420);pop('s2l',t,lerp(a,b,0.55),240,1560);}
+ // S4: los cables se dibujan uno a uno
+ {const a=S('S4'),b=S('S5')||a+9;document.querySelectorAll('.s3c').forEach((e,i)=>{const k=eo(p(t,lerp(a,b,0.25+i*0.15),lerp(a,b,0.35+i*0.15)));e.setAttribute('stroke-dashoffset',1-k);});
+  document.querySelectorAll('.s3t').forEach((e,i)=>e.style.opacity=p(t,lerp(a,b,0.3+i*0.15),lerp(a,b,0.35+i*0.15)));
+  $('s3pc').setAttribute('r',12+6*Math.abs(Math.sin(t*5)));pop('s3l',t,a+0.6,170,1600);}
+ // S5: el edificio se ilumina
+ {const a=S('S5'),b=S('S6')||a+8;document.querySelectorAll('.s4w').forEach(e=>{const i=+e.dataset.i;e.setAttribute('fill',t>lerp(a,b,0.4)+((i*5)%12)*0.12?'#ffd36b':'#3a3f4b');});
+  pop('s4m',t,lerp(a,b,0.75),540,520);pop('s4l',t,a+0.4,190,1560);}
+ // S6
+ {const a=S('S6'),b=S('S7')||a+6;document.querySelectorAll('.s5c').forEach((e,i)=>e.setAttribute('stroke-dashoffset',1-eo(p(t,lerp(a,b,0.45)+i*0.25,lerp(a,b,0.45)+i*0.25+0.6))));
+  pop('s5n',t,lerp(a,b,0.6),540,1480);pop('s5l',t,a+0.5,170,1700);}
+ // S7: el ancla cae
+ {const a=S('S7'),b=S('S8')||a+8;const k=p(t,lerp(a,b,0.45),lerp(a,b,0.6));const y=lerp(-250,1320,k*k);T('s6a',540,y,1,Math.sin(t*3)*4*(1-k));$('s6r').setAttribute('d',`M540 -20 V${y-200}`);
+  pop('s6n',t,lerp(a,b,0.25),540,520);pop('s6l',t,lerp(a,b,0.75),240,1700);}
+ // S8
+ {const a=S('S8');$('s7sp').setAttribute('transform',`translate(540,800) rotate(${t*300})`);pop('s7c',t,a+1.6,540,1450);
+  const done=t>a+3.0;$('s7cbt').textContent=done?'Siguiendo ✓':'Seguir';$('s7cbtn').querySelector('rect').setAttribute('fill',done?'#3ddc97':ACC);}
+ capRender(t);
+ $('progf').style.width=(cl(t/DUR)*800)+'px';
+}
+window.render=render; render(0);
+</script></body></html>
