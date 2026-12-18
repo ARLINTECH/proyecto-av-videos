@@ -53,11 +53,14 @@ function env(id,s=1,c='#fffdf6'){return `<g id="${id}" transform="scale(${s})"><
 function cal(id,s=1){return `<g id="${id}" transform="scale(${s})"><rect x="-100" y="-90" width="200" height="180" rx="18" fill="#fffdf6" ${O}/><rect x="-100" y="-90" width="200" height="55" rx="18" fill="${RED}" ${O}/>
  ${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${-70+c*52}" y="${-15+r*34}" width="36" height="22" rx="5" fill="${r==1&&c==1?ACC:'#d8d4c8'}"/>`).join('')).join('')}</g>`}
 function btn(x,y,w,text,fill,id){return `<g id="${id}" transform="translate(${x},${y})"><g><rect x="${-w/2}" y="-45" width="${w}" height="90" rx="24" fill="${fill}" ${O}/><text y="16" font-size="44" font-weight="900" text-anchor="middle" fill="${INK}">${text}</text></g></g>`}
+function box(id){return `<g id="${id}"><path d="M-110 -40 L0 -90 L110 -40 L110 80 L0 130 L-110 80Z" fill="#d9a066" ${O}/><path d="M-110 -40 L0 10 L110 -40 M0 10 V130" fill="none" ${O}/><path d="M-55 -65 L55 -15" stroke="#f4e6c4" stroke-width="18"/></g>`}
+function bulb(id){return `<g id="${id}"><circle cy="-30" r="85" fill="#ffd36b" ${O}/><rect x="-40" y="50" width="80" height="60" rx="10" fill="#b9c6d6" ${O}/><path d="M-25 -20 L0 10 L25 -20 M0 10 V50" fill="none" stroke="${INK}" stroke-width="6"/></g>`}
+function coins(id){return `<g id="${id}">${[0,1,2].map(i=>`<ellipse cx="${-30+i*20}" cy="${60-i*34}" rx="80" ry="26" fill="#ffd36b" ${O}/>`).join('')}<rect x="20" y="-130" width="130" height="170" rx="12" fill="#fffdf6" ${O}/>${[0,1,2].map(i=>`<rect x="40" y="${-100+i*40}" width="90" height="14" rx="7" fill="#b9c6d6"/>`).join('')}</g>`}
 const bg=c=>`<rect width="1080" height="1920" fill="${c}"/>`;
 const dots=n=>Array.from({length:n},(_,i)=>`<circle cx="${(Math.sin(i*91.7)*0.5+0.5)*1080}" cy="${(Math.sin(i*37.3)*0.5+0.5)*1920}" r="${3+i%3}" fill="#fff" opacity="0.25"/>`).join('');
 
 // ---------- escenas ----------
-const ORDEN=['S1','S2','S3','S4','S5','S6','S7','S8'];
+const ORDEN=['S1','S2','S3','S4','S5','S6','S7','S8','S9'];
 const SC=ORDEN.map((k,i)=>({a:i?M(k):0,b:i<ORDEN.length-1?M(ORDEN[i+1]):DUR}));
 let html='';
 // S1: el teléfono vibra y llega un mensaje del agente
@@ -107,8 +110,14 @@ html+=`<g class="sc" id="sc4">${bg('#2b2250')}${dots(30)}
   <path d="M-330 190 H330" ${O}/>
   ${[0,1,2,3,4].map(i=>`<rect class="s4bar" data-i="${i}" x="${-300+i*130}" y="0" width="90" height="0" rx="8" fill="${[ '#69c7e6',GRN,'#ffd36b',ACC,RED][i]}" stroke="${INK}" stroke-width="5"/>`).join('')}</g></g>
  ${lbl(250,1650,'Paso 3: delega','s4l',GRN)}</g>`;
-// S6: borrador listo; tú decides
-html+=`<g class="sc" id="sc5">${bg('#c8f0d8')}
+// S6: más ideas: paquetes, luz, gastos
+html+=`<g class="sc" id="sc5">${bg('#2b2250')}${dots(30)}
+ ${[['Paquetes de Amazon','En camino · llega mañana','box'],['Recibo de la luz','Subió 18% este mes','bulb'],['Gastos de hoy','Llevas $34 hoy','coins']].map(([t1,t2,ic],i)=>`<g id="s6i${i}" transform="translate(540,${560+i*400})"><g><rect x="-430" y="-160" width="860" height="320" rx="36" fill="#fffdf6" ${O}/>
+  <g transform="translate(-270,0) scale(0.95)">${ic=='box'?box('s6x'+i):ic=='bulb'?bulb('s6x'+i):coins('s6x'+i)}</g>
+  <text x="-120" y="-20" font-size="46" font-weight="900" fill="${INK}">${t1}</text>
+  <text x="-110" y="50" font-size="38" font-weight="700" fill="${i==1?RED:'#3a8f5f'}">${t2}</text></g></g>`).join('')}</g>`;
+// S7: borrador listo; tú decides
+html+=`<g class="sc" id="sc6">${bg('#c8f0d8')}
  <g id="s5d" transform="translate(540,880)"><g><rect x="-380" y="-300" width="760" height="600" rx="30" fill="#fffdf6" ${O}/>
   <rect x="-380" y="-300" width="760" height="90" rx="30" fill="#d8d4c8" ${O}/><text x="-340" y="-240" font-size="40" font-weight="900" fill="${INK}">Borrador</text>
   ${[0,1,2,3,4].map(i=>`<rect class="s5ln" data-i="${i}" x="-330" y="${-160+i*60}" width="${[620,560,640,500,300][i]}" height="22" rx="11" fill="#b9c6d6"/>`).join('')}
@@ -117,7 +126,7 @@ html+=`<g class="sc" id="sc5">${bg('#c8f0d8')}
  <g id="s5h" transform="translate(800,1500)"><path d="M0 0 L0 -70 Q0 -90 18 -90 Q36 -90 36 -70 L36 -30 L80 -24 Q100 -20 98 0 L90 60 Q86 80 66 80 L10 80 Q-10 80 -20 60 L-50 10 Q-60 -8 -42 -16 Q-26 -22 -14 -8Z" fill="#e0a77a" ${O}/></g>
  ${lbl(250,1650,'Tú decides','s5l')}</g>`;
 // S7: escudo + permiso antes de pagar
-html+=`<g class="sc" id="sc6">${bg('#1b3a5a')}${dots(30)}
+html+=`<g class="sc" id="sc7">${bg('#1b3a5a')}${dots(30)}
  <g id="s6sh" transform="translate(540,760)"><path d="M0 -230 L190 -160 Q190 120 0 230 Q-190 120 -190 -160Z" fill="#69c7e6" ${O}/>
   <rect x="-70" y="-20" width="140" height="110" rx="16" fill="#ffd36b" ${O}/><path d="M-45 -20 V-60 Q-45 -105 0 -105 Q45 -105 45 -60 V-20" fill="none" ${O}/></g>
  <g id="s6c" transform="translate(540,1330)"><g><rect x="-380" y="-200" width="760" height="400" rx="34" fill="#fffdf6" ${O}/>
@@ -126,7 +135,7 @@ html+=`<g class="sc" id="sc6">${bg('#1b3a5a')}${dots(30)}
   ${btn(-170,100,280,'No',RED,'s6n')}${btn(170,100,280,'Sí',GRN,'s6y')}</g></g>
  ${lbl(230,1680,'Siempre pide permiso','s6l',GRN)}</g>`;
 // S8: pregunta + seguir
-html+=`<g class="sc" id="sc7">${bg('#f4f1e8')}
+html+=`<g class="sc" id="sc8">${bg('#f4f1e8')}
  <g id="s7q" transform="translate(540,820)"><g><circle r="230" fill="${ACC}" ${O}/><text y="95" font-size="300" font-weight="900" text-anchor="middle" fill="#fffdf6" stroke="${INK}" stroke-width="8">?</text></g></g>
  <g id="s7n" transform="translate(540,1200)"><g><rect x="-330" y="-70" width="660" height="130" rx="30" fill="#fffdf6" ${O}/><text y="22" font-size="52" font-weight="900" text-anchor="middle" fill="${INK}">Tu primera tarea 👇</text></g></g>
  <g transform="translate(540,1520)">${card('s7c')}</g></g>`;
@@ -174,23 +183,25 @@ function render(t){
   $('s3b').setAttribute('transform',`scale(${0.9*(1+0.08*Math.abs(Math.sin(t*5)))})`);pop('s3r',t,lerp(a,b,0.5),540,1450);
   document.querySelectorAll('.s3it').forEach(e=>{e.style.opacity=p(t,lerp(a,b,0.6)+(+e.dataset.i)*0.35,lerp(a,b,0.6)+(+e.dataset.i)*0.35+0.2)});}
  // S5: escribe el pedido; aparece la presentación
- {const a=S('S5'),b=S('S6')||a+7;pop('s4q',t,lerp(a,b,0.2),560,560);
+ {const a=S('S5'),b=S('S7')||a+7;pop('s4q',t,lerp(a,b,0.2),560,560);
   typeText('s4txt',['Hazme una presentación','con las ventas del mes'],t,lerp(a,b,0.3),lerp(a,b,0.62),null,46,INK);
   pop('s4s',t,lerp(a,b,0.72),540,1240);
   document.querySelectorAll('.s4bar').forEach(e=>{const i=+e.dataset.i;const h=[160,230,200,300,340][i]*eo(p(t,lerp(a,b,0.78)+i*0.12,lerp(a,b,0.78)+i*0.12+0.4));e.setAttribute('y',190-h);e.setAttribute('height',h)});
   pop('s4l',t,a+0.3,250,1650);}
+ // S6: tres ideas aparecen una a una
+ {const a=S('S6'),b=S('S7')||a+10;[0,1,2].forEach(i=>pop('s6i'+i,t,lerp(a,b,[0.08,0.4,0.66][i]),540,560+i*400));}
  // S6: borrador se escribe; la mano toca Enviar
- {const a=S('S6'),b=S('S7')||a+6;pop('s5d',t,a+0.1,540,880);
+ {const a=S('S7'),b=S('S8')||a+6;pop('s5d',t,a+0.1,540,880);
   document.querySelectorAll('.s5ln').forEach(e=>{const i=+e.dataset.i;e.setAttribute('width',[620,560,640,500,300][i]*eo(p(t,a+0.4+i*0.3,a+0.7+i*0.3)))});
   pop('s5e',t,lerp(a,b,0.55),330,1400);pop('s5s',t,lerp(a,b,0.6),750,1400);
   const h=eo(p(t,lerp(a,b,0.72),lerp(a,b,0.88)));const tap=t>lerp(a,b,0.88)&&t<lerp(a,b,0.94)?0.92:1;
   T('s5h',lerp(1000,800,h),lerp(1750,1430,h),tap);$('s5h').style.opacity=p(t,lerp(a,b,0.7),lerp(a,b,0.74));
   pop('s5l',t,lerp(a,b,0.4),250,1650);}
  // S7: escudo; tarjeta de permiso
- {const a=S('S7'),b=S('S8')||a+5;const k=back(p(t,a+0.1,a+0.5));$('s6sh').setAttribute('transform',`translate(540,760) scale(${Math.max(0.001,k)}) rotate(${Math.sin(t*3)*3})`);
+ {const a=S('S8'),b=S('S9')||a+5;const k=back(p(t,a+0.1,a+0.5));$('s6sh').setAttribute('transform',`translate(540,760) scale(${Math.max(0.001,k)}) rotate(${Math.sin(t*3)*3})`);
   pop('s6c',t,lerp(a,b,0.35),540,1330);pop('s6l',t,lerp(a,b,0.6),230,1680);}
  // S8
- {const a=S('S8');pop('s7q',t,a+0.1,540,820);$('s7q').firstElementChild.setAttribute('transform',`rotate(${Math.sin(t*3)*8})`);pop('s7n',t,a+0.9,540,1200);
+ {const a=S('S9');pop('s7q',t,a+0.1,540,820);$('s7q').firstElementChild.setAttribute('transform',`rotate(${Math.sin(t*3)*8})`);pop('s7n',t,a+0.9,540,1200);
   pop('s7c',t,a+2.6,0,0);const done=t>a+4.0;$('s7cbt').textContent=done?'Siguiendo ✓':'Seguir';$('s7cbtn').querySelector('rect').setAttribute('fill',done?'#3ddc97':ACC);}
  capRender(t);
  $('progf').style.width=(cl(t/DUR)*800)+'px';

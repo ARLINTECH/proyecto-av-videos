@@ -1,10 +1,11 @@
-# 10 — Claude Duet: cómo usar el agente de IA que te escribe primero (~50 s)
+# 10 — Claude Duet: cómo usar el agente de IA que te escribe primero (~60 s)
 # Fuentes: Anthropic, claude.com "Work has a new rhythm with Claude Duet" (10 dic 2026); The Decoder (dic 2026); Engadget; DataCamp
 [excited] {S1} Hay una inteligencia artificial| que te escribe…| *antes* de que tú le escribas.| Se llama *Claude* *Duet*.|
 {S2} No es un chat normal.| Tiene su propia *computadora* en la nube,| y sigue trabajando…| aunque cierres la app.|
 {S3} Paso uno:| descarga la app| o entra desde la web de Claude.| Necesitas el plan *Pro*,| de 20 dólares al mes.|
 {S4} Paso dos:| conecta tu *correo*| y tu calendario.| Cada mañana| te manda un resumen| con lo urgente del día.|
 {S5} Paso tres:| delega.| Escríbele:| hazme una *presentación*| con las ventas del mes.| Y se pone a trabajar.|
-{S6} ¿Un correo quedó sin responder?| Te deja el *borrador* listo…| pero tú decides| si se envía.|
-{S7} Y antes de pagar| o borrar algo…| siempre te pide *permiso*.|
-{S8} ¿Qué tarea| le darías tú primero?| Guárdalo| y *sígueme* para más trucos de IA.|
+{S6} ¿Más ideas?| Pídele| que rastree tus *paquetes* de Amazon,| que revise tu recibo de la *luz*| y te avise si subió,| o que anote tus *gastos* del día| y cada noche| te diga cuánto llevas.|
+{S7} ¿Un correo quedó sin responder?| Te deja el *borrador* listo…| pero tú decides| si se envía.|
+{S8} Y antes de pagar| o borrar algo…| siempre te pide *permiso*.|
+{S9} ¿Qué tarea| le darías tú primero?| Guárdalo| y *sígueme* para más trucos de IA.|
