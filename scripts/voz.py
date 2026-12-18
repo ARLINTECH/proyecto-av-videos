@@ -1,4 +1,4 @@
-"""Paso 1 y 2: voz con Speko (Ask Mono) y tiempos por palabra (words.js).
+"""Paso 1 y 2: voz con Speko (Omar, latino neutro) y tiempos por palabra (words.js).
 
 Uso: python scripts/voz.py videos/05-modo-oscuro
 
@@ -14,8 +14,9 @@ solo rehace words.js cuando hace falta.
 """
 import difflib, hashlib, json, os, re, subprocess, sys, unicodedata
 
-VOZ = {  # Voz oficial "Ask Mono" (elegida por Arlin el 4-dic-2026)
-    "voice": os.environ.get("SPEKO_VOICE", "ElLTxvmpawbzjs3bh2HE"),
+VOZ = {  # Voz oficial: "Omar - Calm & Friendly", español latino neutro (Arlin pidió voz neutra el 18-dic-2026).
+    # Antes: Ask Mono ElLTxvmpawbzjs3bh2HE. Un video puede usar otra con "voz": "<id>" en su publicar.json.
+    "voice": os.environ.get("SPEKO_VOICE", "bAS2i8FXj4vNSpewPB75"),
     "model": os.environ.get("SPEKO_MODEL", "eleven_v3_conversational"),
     "provider": os.environ.get("SPEKO_PROVIDER", "elevenlabs"),
     "language": "es",
@@ -153,6 +154,11 @@ def main(carpeta):
         print(f"{carpeta}: sin guion.txt, uso la voz y words.js que ya tiene.")
         return
     g = leer_guion(carpeta)
+    meta = os.path.join(carpeta, "publicar.json")
+    if os.path.exists(meta):
+        otra = json.load(open(meta, encoding="utf-8")).get("voz")
+        if otra:
+            VOZ["voice"] = otra
     wav = os.path.join(carpeta, "voz.wav")
     firma = os.path.join(carpeta, ".guion_de_la_voz.txt")
     viejo = open(firma, encoding="utf-8").read() if os.path.exists(firma) else None
