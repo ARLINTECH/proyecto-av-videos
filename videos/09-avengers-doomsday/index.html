@@ -1,0 +1,193 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#1b1b2a;font-family:-apple-system,'Helvetica Neue',sans-serif}
+svg text{font-family:-apple-system,'Helvetica Neue',sans-serif}
+.sc{transform-origin:540px 1000px}
+#cap{position:absolute;top:150px;left:50px;width:980px;text-align:center;font-weight:900;font-size:88px;line-height:1.08;color:#fff;letter-spacing:-1px;
+ text-shadow:0 7px 0 #1b1b2a,0 -4px 0 #1b1b2a,5px 0 0 #1b1b2a,-5px 0 0 #1b1b2a,5px 5px 0 #1b1b2a,-5px 5px 0 #1b1b2a,5px -4px 0 #1b1b2a,-5px -4px 0 #1b1b2a,0 14px 30px #0008}
+#cap b{color:#ff7a45;font-weight:900}
+#brand{position:absolute;bottom:70px;width:100%;text-align:center;font-family:Menlo,monospace;font-weight:700;font-size:28px;color:#fff;text-shadow:0 3px 0 #1b1b2a,2px 0 0 #1b1b2a,-2px 0 0 #1b1b2a}
+#brand b{color:#ff7a45}
+#prog{position:absolute;bottom:40px;left:140px;width:800px;height:8px;border-radius:4px;background:#ffffff40}
+#progf{height:8px;border-radius:4px;background:#ff7a45;width:0}
+</style></head><body>
+<svg id="stage" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="cap"></div>
+<div id="brand">@<b>proyecto</b>_av</div>
+<div id="prog"><div id="progf"></div></div>
+<script src="words.js"></script>
+<script>
+// Plantilla estilo nuevo. words.js (generado por GitHub) trae WORDS, KEYS, MARKS y DUR.
+// MARKS.S1, MARKS.S2… = segundo en que la voz llega a la marca {S1}, {S2}… del guion.txt
+const DUR=window.DUR||60;
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const p=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const back=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const lerp=(a,b,x)=>a+(b-a)*x;
+const INK='#1b1b2a', ACC='#ff7a45', GRN='#5dff9a', RED='#ff4d5e';
+const O=`stroke="${INK}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"`;
+const M=k=>(window.MARKS&&MARKS[k]!=null)?MARKS[k]:0;
+
+// ---------- piezas ----------
+function lbl(x,y,text,id,dot=ACC){return `<g id="${id}" transform="translate(${x},${y})"><g>
+ <rect x="0" y="-38" width="${text.length*21+84}" height="72" rx="18" fill="#fffdf6" ${O} stroke-width="5"/>
+ <circle cx="34" cy="-2" r="11" fill="${dot}" stroke="${INK}" stroke-width="4"/>
+ <text x="60" y="10" font-size="34" font-weight="800" fill="${INK}">${text}</text></g></g>`}
+function card(id){return `<g id="${id}"><g><rect x="-420" y="-90" width="840" height="180" rx="36" fill="#1b1b2a" ${O}/>
+  <rect x="-380" y="-55" width="110" height="110" rx="24" fill="${ACC}"/><text x="-325" y="20" font-size="52" font-weight="900" text-anchor="middle" fill="${INK}">AV</text>
+  <text x="-240" y="-5" font-size="40" font-weight="800" fill="#fff" font-family="Menlo,monospace">@proyecto_av</text>
+  <text x="-240" y="40" font-size="24" font-weight="600" fill="#9a9aa8">Tecnología · IA · Curiosidades</text>
+  <g id="${id}btn" transform="translate(290,0)"><rect x="-100" y="-36" width="200" height="72" rx="18" fill="${ACC}"/><text id="${id}bt" x="0" y="12" font-size="30" font-weight="900" text-anchor="middle" fill="${INK}">Seguir</text></g></g></g>`}
+function bag(x,y,s,cls){return `<g class="${cls}" transform="translate(${x},${y}) scale(${s})"><g>
+ <path d="M-70 -60 Q-110 40 -80 90 Q0 120 80 90 Q110 40 70 -60Z" fill="#7fd39b" ${O}/>
+ <path d="M-40 -60 L-55 -100 Q0 -80 55 -100 L40 -60Z" fill="#7fd39b" ${O}/><rect x="-46" y="-70" width="92" height="20" rx="8" fill="#c9a66b" ${O} stroke-width="4"/>
+ <text y="55" font-size="80" font-weight="900" text-anchor="middle" fill="${INK}">$</text></g></g>`}
+function seats(){return Array.from({length:3},(_,r)=>Array.from({length:7},(_,i)=>`<path d="M${i*160-20+r*40} ${1560+r*120} q0 -70 70 -70 q70 0 70 70 v40 h-140Z" fill="#3a1f2f" ${O} stroke-width="5"/>`).join('')).join('')}
+function thumb(id,up,col){return `<g id="${id}"><g transform="rotate(${up?0:180})">
+ <path d="M-40 -20 Q-50 -120 -10 -130 Q20 -132 20 -90 L15 -20Z" fill="${col}" ${O}/>
+ <rect x="-80" y="-30" width="170" height="150" rx="34" fill="${col}" ${O}/>
+ <path d="M10 10 H80 M10 50 H80 M10 88 H75" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+ <rect x="-120" y="-20" width="50" height="150" rx="14" fill="#fffdf6" ${O}/></g></g>`}
+function gauge(id,val,max,col,txt){return `<g id="${id}"><circle r="170" fill="#fffdf6" ${O}/><circle r="130" fill="none" stroke="#e6e0d0" stroke-width="40"/>
+ <circle id="${id}a" r="130" fill="none" stroke="${col}" stroke-width="40" stroke-dasharray="0 999" transform="rotate(-90)"/>
+ <text id="${id}t" y="22" font-size="72" font-weight="900" text-anchor="middle" fill="${INK}">0</text>
+ <text y="230" font-size="38" font-weight="800" text-anchor="middle" fill="#fff">${txt}</text></g>`}
+
+// ---------- escenas ----------
+const ORDEN=['S1','S2','S3','S4','S5','S6','S7'];
+const SC=ORDEN.map((k,i)=>({a:i?M(k):0,b:i<ORDEN.length-1?M(ORDEN[i+1]):DUR}));
+let html='';
+// S1: sala de cine, la pantalla se agrieta
+html+=`<g class="sc" id="sc0"><rect width="1080" height="1920" fill="#2a1022"/>
+ <path d="M0 520 Q540 430 1080 520 V560 H0Z" fill="#7a1f2e" ${O}/>
+ <rect x="110" y="600" width="860" height="560" rx="16" fill="#fff4d6" ${O}/>
+ <g id="s0beam" opacity="0.25"><path d="M540 1950 L130 1160 L950 1160Z" fill="#fff4d6"/></g>
+ <text x="540" y="860" font-size="104" font-weight="900" text-anchor="middle" fill="${INK}" letter-spacing="4">DOOMSDAY</text>
+ <text x="540" y="950" font-size="40" font-weight="800" text-anchor="middle" fill="#7a1f2e">EN CINES</text>
+ <path id="s0crack" d="M430 620 L500 760 L460 820 L560 940 L520 1020 L600 1140" fill="none" stroke="${INK}" stroke-width="10" stroke-linejoin="round" stroke-dasharray="1000" stroke-dashoffset="1000"/>
+ ${seats()}
+ <g id="s0tag"><g transform="rotate(-8)"><rect x="-200" y="-70" width="400" height="140" rx="26" fill="${ACC}" ${O}/><circle cx="-150" cy="0" r="16" fill="#fff" ${O} stroke-width="4"/><text x="30" y="26" font-size="70" font-weight="900" text-anchor="middle" fill="${INK}">$$$</text></g></g>
+ ${lbl(250,1380,'La más cara de Marvel','s0l')}</g>`;
+// S2: montaña de dinero + contador
+html+=`<g class="sc" id="sc1"><rect width="1080" height="1920" fill="#14324a"/>
+ <circle cx="540" cy="1100" r="420" fill="#1c4563"/>
+ <path d="M0 1500 H1080 V1920 H0Z" fill="#0d2233" ${O}/>
+ ${[[300,1380],[540,1400],[780,1380],[420,1240],[660,1240],[540,1100]].map(([x,y],i)=>bag(x,y,1.2,'s1b')).join('')}
+ <g id="s1n" transform="translate(540,720)"><rect x="-330" y="-95" width="660" height="180" rx="40" fill="#fffdf6" ${O}/><text id="s1t" y="35" font-size="110" font-weight="900" text-anchor="middle" fill="#1f9a56">$0 M</text></g>
+ ${lbl(290,1650,'Solo producción','s1l',GRN)}</g>`;
+// S3: el héroe cambia de bando
+html+=`<g class="sc" id="sc2"><rect width="1080" height="1920" fill="#16301f"/>
+ <rect id="s2spot" x="0" y="0" width="1080" height="1920" fill="#3ddc97" opacity="0.12"/>
+ <g transform="translate(540,1150)">
+  <path d="M-230 520 Q-250 40 0 -20 Q250 40 230 520Z" fill="#2f6b3e" ${O}/>
+  <path d="M-170 -120 Q-190 -390 0 -400 Q190 -390 170 -120 Q170 30 0 40 Q-170 30 -170 -120Z" fill="#2f6b3e" ${O}/>
+  <ellipse cx="0" cy="-180" rx="120" ry="150" fill="#e0a77a" ${O}/>
+  <g id="s2mask"><ellipse cx="0" cy="-180" rx="124" ry="154" fill="#9aa3ad" ${O}/>
+   <rect x="-80" y="-215" width="60" height="22" rx="10" fill="${INK}"/><rect x="20" y="-215" width="60" height="22" rx="10" fill="${INK}"/>
+   <path d="M-40 -110 H40" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M0 -320 V-240" stroke="#7d8690" stroke-width="8"/></g>
+ </g>
+ <g id="s2h" transform="translate(300,560)"><rect x="-170" y="-65" width="340" height="120" rx="28" fill="#ffd36b" ${O}/><text y="18" font-size="58" font-weight="900" text-anchor="middle" fill="${INK}">HÉROE</text></g>
+ <g id="s2v" transform="translate(780,560)"><rect x="-170" y="-65" width="340" height="120" rx="28" fill="${RED}" ${O}/><text y="18" font-size="58" font-weight="900" text-anchor="middle" fill="#fff">VILLANO</text></g>
+ <path id="s2arr" d="M490 560 H590 M560 530 L595 560 L560 590" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+ ${lbl(240,1720,'Robert Downey Jr.','s2l')}</g>`;
+// S4: notas de la crítica
+html+=`<g class="sc" id="sc3"><rect width="1080" height="1920" fill="#3a1520"/>
+ <g transform="translate(300,1000)">${gauge('s3g1',45,100,RED,'Rotten Tomatoes')}</g>
+ <g transform="translate(780,1000)">${gauge('s3g2',41,100,'#ffd36b','Metacritic')}</g>
+ ${Array.from({length:6},(_,i)=>`<g class="s3d" data-i="${i}">${thumb('s3d'+i,false,'#ffb3a8')}</g>`).join('')}
+ ${lbl(230,1500,'Críticas muy bajas','s3l',RED)}</g>`;
+// S5: el mundo compra boletos
+html+=`<g class="sc" id="sc4"><rect width="1080" height="1920" fill="#14213d"/>
+ <g transform="translate(540,1080)"><circle r="360" fill="#2f6fa0" ${O}/>
+  <path d="M-260 -160 Q-160 -250 -60 -190 Q-30 -100 -120 -40 Q-230 -30 -260 -110Z M80 -150 Q220 -230 320 -110 Q330 30 210 100 Q110 60 80 -30Z M-200 120 Q-110 90 -70 190 Q-110 270 -210 230Z" fill="#7fd39b" stroke="${INK}" stroke-width="5"/>
+  <g id="s4pin" transform="translate(220,-60)"><path d="M0 0 C-40 -50 -40 -100 0 -100 C40 -100 40 -50 0 0Z" fill="${ACC}" ${O}/><circle cy="-66" r="13" fill="#fff"/></g></g>
+ ${Array.from({length:10},(_,i)=>`<g class="s4tk" data-i="${i}"><g><rect x="-70" y="-38" width="140" height="76" rx="12" fill="#ffd36b" ${O} stroke-width="5"/><path d="M-30 -38 V38" stroke="${INK}" stroke-width="4" stroke-dasharray="8 8"/><text x="20" y="14" font-size="40" font-weight="900" text-anchor="middle" fill="${INK}">$</text></g></g>`).join('')}
+ <g id="s4n" transform="translate(540,560)"><rect x="-330" y="-95" width="660" height="180" rx="40" fill="#fffdf6" ${O}/><text id="s4t" y="35" font-size="110" font-weight="900" text-anchor="middle" fill="#1f9a56">$0 M</text></g>
+ ${lbl(300,1620,'China: $39 M','s4l')}</g>`;
+// S6: gráfica del récord
+html+=`<g class="sc" id="sc5"><rect width="1080" height="1920" fill="#f4f1e8"/>
+ <path d="M140 1500 H960" ${O} stroke-width="8"/>
+ <path id="s5line" d="M120 ${1500-360*2} H980" stroke="${RED}" stroke-width="6" stroke-dasharray="24 18"/>
+ <text x="140" y="${1500-360*2-24}" font-size="34" font-weight="800" text-anchor="start" fill="${RED}">Récord actual: $360 M</text>
+ <rect x="230" y="${1500-360*2}" width="260" height="${360*2}" rx="18" fill="#9aa3ad" ${O}/>
+ <text x="360" y="1570" font-size="36" font-weight="800" text-anchor="middle" fill="${INK}">Récord</text>
+ <rect id="s5bar" x="590" y="1500" width="260" height="0" rx="18" fill="${ACC}" ${O}/>
+ <text x="720" y="1570" font-size="36" font-weight="800" text-anchor="middle" fill="${INK}">Doomsday</text>
+ <g id="s5q"><rect x="-150" y="-70" width="300" height="130" rx="30" fill="#fffdf6" ${O}/><text id="s5qt" y="22" font-size="64" font-weight="900" text-anchor="middle" fill="${INK}">$400 M?</text></g>
+ ${lbl(220,1720,'Nunca se ha logrado','s5l',RED)}</g>`;
+// S7: crítica vs taquilla + pregunta + seguir
+html+=`<g class="sc" id="sc6"><rect width="1080" height="1920" fill="#1b1b2a"/>
+ <rect x="0" y="0" width="540" height="1920" fill="#3a1520"/><rect x="540" y="0" width="540" height="1920" fill="#14324a"/>
+ <path d="M540 0 V1920" ${O} stroke-width="10"/>
+ <g id="s6a" transform="translate(270,820)">${thumb('s6at',false,'#ffb3a8')}<text y="230" font-size="56" font-weight="900" text-anchor="middle" fill="#fff">Crítica</text></g>
+ <g id="s6b" transform="translate(810,820)">${thumb('s6bt',true,'#7fd39b')}<text y="230" font-size="56" font-weight="900" text-anchor="middle" fill="#fff">Taquilla</text></g>
+ <g id="s6c" transform="translate(540,1250)"><rect x="-360" y="-80" width="720" height="150" rx="36" fill="#fffdf6" ${O}/><text y="20" font-size="58" font-weight="900" text-anchor="middle" fill="${INK}">¿Cine o Disney+?</text></g>
+ <g transform="translate(540,1560)">${card('s6k')}</g></g>`;
+$('stage').innerHTML=html;
+
+// ---------- subtítulos por frase ----------
+const W=WORDS.map(([w,s,e])=>({br:w.endsWith('|'),w:w.replace('|',''),s:s/1000,e:e/1000}));
+const G=[];let cur=[];W.forEach((x,i)=>{cur.push(i);if(x.br){G.push(cur);cur=[]}});if(cur.length)G.push(cur);
+function capRender(t){
+ let gi=-1;for(let i=0;i<G.length;i++){if(W[G[i][0]].s<=t+0.03)gi=i}
+ if(gi<0||t>W[W.length-1].e+0.6){$('cap').style.opacity=0;return}
+ const g=G[gi],g0=W[g[0]].s,k=back(p(t,g0-0.03,g0+0.15));
+ $('cap').style.opacity=cl(k*1.3); $('cap').style.transform=`scale(${0.75+0.25*k}) rotate(${(1-cl(k))*-3}deg)`;
+ $('cap').innerHTML=g.map(i=>KEYS.has(W[i].w)?`<b>${W[i].w}</b>`:W[i].w).join(' ');
+}
+
+// ---------- helpers de animación ----------
+const T=(id,x,y,s=1,r=0)=>{const e=$(id);if(e)e.setAttribute('transform',`translate(${x},${y}) scale(${s}) rotate(${r})`)};
+const pop=(id,t,a,x,y,s0=1)=>{const k=back(p(t,a,a+0.35));const e=$(id);e.style.opacity=cl(k*1.5);e.setAttribute('transform',`translate(${x},${y}) scale(${Math.max(0.001,k)*s0})`)};
+const fade=(id,v)=>{$(id).style.opacity=v};
+function typeText(id,lines,t,a,b,cps=null,size=22,col=GRN){
+ const all=lines.join('\n');const n=Math.floor(cl((t-a)/(b-a))*all.length);let shown=all.slice(0,n).split('\n');
+ const cur=(t*2%1)<0.5?'█':'';
+ $(id).innerHTML=shown.map((l,i)=>`<text x="0" y="${i*size*1.35}" font-size="${size}" font-family="Menlo,monospace" font-weight="700" fill="${col}">${l.replace(/&/g,'&amp;').replace(/</g,'&lt;')}${i===shown.length-1?cur:''}</text>`).join('');
+}
+
+function render(t){
+ SC.forEach((s,i)=>{const fi=i===0?1:eo(p(t,s.a,s.a+0.3)),fo=i===SC.length-1?0:p(t,s.b-0.12,s.b+0.18);const o=fi*(1-fo);
+  const e=$('sc'+i);e.style.display=o<=0.001?'none':'inline';e.style.opacity=o;
+  const push=1+0.06*p(t,s.a,s.b)+(1-fi)*0.08;e.style.transform=`scale(${push})`;});
+ const S=M;
+ // S1: etiqueta de precio y la pantalla se agrieta
+ {const b=S('S2')||5;pop('s0tag',t,0.4,780,460);pop('s0l',t,0.9,250,1380);
+  $('s0crack').setAttribute('stroke-dashoffset',1000*(1-eo(p(t,b*0.62,b*0.8))));
+  $('s0beam').style.opacity=0.18+0.08*Math.abs(Math.sin(t*7));}
+ // S2: bolsas caen, contador sube a 400
+ {const a=S('S2'),b=S('S3')||a+5;document.querySelectorAll('.s1b').forEach((e,i)=>{const k=back(p(t,a+0.2+i*0.18,a+0.55+i*0.18));e.firstElementChild.setAttribute('transform',`translate(0,${(1-cl(k))*-500}) scale(${Math.max(0.001,cl(k*1.2))})`);});
+  pop('s1n',t,a+0.2,540,720);$('s1t').textContent='$'+Math.round(400*eo(p(t,a+0.5,lerp(a,b,0.6))))+' M';pop('s1l',t,lerp(a,b,0.65),290,1650);}
+ // S3: la máscara cae sobre la cara
+ {const a=S('S3'),b=S('S4')||a+6;const k=back(p(t,lerp(a,b,0.68),lerp(a,b,0.8)));
+  const m=$('s2mask');m.style.opacity=cl(k*2);m.setAttribute('transform',`translate(0,${(1-cl(k))*-500})`);
+  pop('s2h',t,lerp(a,b,0.45),300,560);pop('s2v',t,lerp(a,b,0.72),780,560);$('s2arr').style.opacity=p(t,lerp(a,b,0.65),lerp(a,b,0.72));
+  $('s2spot').style.opacity=0.08+0.1*p(t,lerp(a,b,0.7),lerp(a,b,0.8));pop('s2l',t,a+0.6,240,1720);}
+ // S4: los medidores se llenan
+ {const a=S('S4'),b=S('S5')||a+7;const C=2*Math.PI*130;
+  [['s3g1',45,a+0.6,lerp(a,b,0.4),'%'],['s3g2',41,lerp(a,b,0.45),lerp(a,b,0.7),'']].forEach(([id,v,x0,x1,suf])=>{const k=eo(p(t,x0,x1));
+   $(id+'a').setAttribute('stroke-dasharray',`${C*v/100*k} 999`);$(id+'t').textContent=Math.round(v*k)+suf;});
+  document.querySelectorAll('.s3d').forEach(e=>{const i=+e.dataset.i;const k=back(p(t,lerp(a,b,0.72)+i*0.1,lerp(a,b,0.8)+i*0.1));
+   e.style.opacity=cl(k*2);e.setAttribute('transform',`translate(${170+i*150},${520+(i%2)*120}) scale(${Math.max(0.001,k)*0.6}) rotate(${Math.sin(t*5+i)*8})`);});
+  pop('s3l',t,lerp(a,b,0.8),230,1500);}
+ // S5: boletos vuelan, contador a 101
+ {const a=S('S5'),b=S('S6')||a+8;document.querySelectorAll('.s4tk').forEach(e=>{const i=+e.dataset.i;const ph=((t-a)*0.5+i/10)%1;const show=t>a+lerp(0,(b-a)*0.4,i/10);
+   const ang=i*0.63;e.style.opacity=show?1-ph:0;e.setAttribute('transform',`translate(${540+Math.cos(ang)*(380+ph*300)},${1080+Math.sin(ang)*(380+ph*300)}) rotate(${ph*90+i*20})`);});
+  pop('s4n',t,lerp(a,b,0.35),540,560);$('s4t').textContent='$'+Math.round(101*eo(p(t,lerp(a,b,0.4),lerp(a,b,0.68))))+' M';
+  pop('s4pin',t,lerp(a,b,0.78),-60,-130);pop('s4l',t,lerp(a,b,0.82),300,1620);}
+ // S6: la barra crece y rompe la línea del récord
+ {const a=S('S6'),b=S('S7')||a+7;const h=810*eo(p(t,lerp(a,b,0.3),lerp(a,b,0.65)));
+  $('s5bar').setAttribute('y',1500-h);$('s5bar').setAttribute('height',h);
+  $('s5line').style.opacity=t>lerp(a,b,0.55)?0.5+0.5*Math.abs(Math.sin(t*8)):1;
+  pop('s5q',t,lerp(a,b,0.6),720,1500-830-90);pop('s5l',t,lerp(a,b,0.2),220,1720);}
+ // S7
+ {const a=S('S7');pop('s6a',t,a+0.3,270,820);pop('s6b',t,a+1.4,810,820);
+  const w=Math.sin(t*6)*6;$('s6at').setAttribute('transform',`rotate(${w})`);$('s6bt').setAttribute('transform',`rotate(${-w}) scale(${1+0.05*Math.abs(Math.sin(t*6))})`);
+  pop('s6c',t,a+2.4,540,1250);pop('s6k',t,a+4.2,0,0);const done=t>a+5.6;$('s6kbt').textContent=done?'Siguiendo ✓':'Seguir';$('s6kbtn').querySelector('rect').setAttribute('fill',done?'#3ddc97':ACC);}
+ capRender(t);
+ $('progf').style.width=(cl(t/DUR)*800)+'px';
+}
+window.render=render; render(0);
+</script></body></html>
