@@ -1,0 +1,332 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#d9d2c5;font-family:Inter,-apple-system,'Helvetica Neue',sans-serif}
+#gl{position:absolute;left:0;top:0;width:1080px;height:1920px}
+/* desenfoque arriba y abajo (look de maqueta / tilt-shift) */
+.blur{position:absolute;left:0;width:1080px;height:420px;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#bt{top:0;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
+#bb{bottom:0;-webkit-mask-image:linear-gradient(transparent,#000 65%);mask-image:linear-gradient(transparent,#000 65%)}
+#topg{position:absolute;left:0;top:0;width:1080px;height:520px;background:linear-gradient(#2a2430a0,#2a243055 45%,transparent)}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse 75% 60% at 50% 52%,transparent 55%,#2a243033 100%);pointer-events:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#cap{position:absolute;top:170px;left:60px;width:960px;text-align:center;font-weight:800;font-size:80px;line-height:1.1;color:#fff;letter-spacing:-1px;
+ text-shadow:0 4px 0 #00000040,0 6px 26px #00000080,0 0 4px #0008}
+#cap b{color:#ff7a45;font-weight:900}
+#labels{position:absolute;inset:0}
+.pill{position:absolute;transform-origin:50% 100%;background:#262833ee;color:#fff;font-weight:800;font-size:46px;padding:18px 36px;border-radius:22px;white-space:nowrap;
+ box-shadow:0 12px 30px #0005;opacity:0}
+.pill.or{background:#ff7a45;color:#1d1a22}
+.pill.gr{background:#3fae7a}
+.pill.rd{background:#e5484d}
+.pill.sm{font-size:40px;padding:14px 28px;border-radius:18px}
+.badge{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:#fff;color:#262833;font-weight:900;font-size:54px;line-height:96px;text-align:center;
+ box-shadow:0 8px 20px #0004;opacity:0}
+.badge.on{background:#ff7a45;color:#fff}
+#mem{position:absolute;left:90px;top:520px;width:900px;opacity:0}
+#mem .row{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:30px}
+#mem .t{font-weight:900;font-size:44px;color:#fff;text-shadow:0 3px 12px #0008;margin-bottom:14px}
+#mem .chip{font-weight:900;font-size:40px;padding:12px 26px;border-radius:16px;color:#fff;opacity:0;box-shadow:0 8px 18px #0004}
+#mem .l .chip{background:#e5484d}
+#mem .w .chip{background:#3fae7a}
+#brand{position:absolute;bottom:70px;width:100%;text-align:center;font-family:'JetBrains Mono',Menlo,monospace;font-weight:700;font-size:28px;color:#fff;text-shadow:0 2px 8px #0009}
+#brand b{color:#ff7a45}
+#prog{position:absolute;bottom:40px;left:140px;width:800px;height:8px;border-radius:4px;background:#ffffff50}
+#progf{height:8px;border-radius:4px;background:#ff7a45;width:0}
+</style></head><body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<div class="blur" id="bt"></div><div class="blur" id="bb"></div>
+<div id="vig"></div><div id="topg"></div>
+<div id="labels"></div>
+<div id="mem">
+ <div class="t">Lo que recuerdas:</div>
+ <div class="row l" id="memL"></div>
+ <div class="t" id="memWt">Lo que olvidas:</div>
+ <div class="row w" id="memW"></div>
+</div>
+<div id="flash"></div>
+<div id="cap"></div>
+<div id="brand">@<b>proyecto</b>_av</div>
+<div id="prog"><div id="progf"></div></div>
+<script src="../../plantilla/lib/three.min.js"></script>
+<script src="words.js"></script>
+<script>
+// Video 10 — prueba de estilo 3D (Three.js). Mundo de maqueta, personajes suaves sin cara, cámara que viaja.
+// words.js (generado por GitHub) trae WORDS, KEYS, MARKS y DUR. render(t) es determinista.
+const DUR=window.DUR||45;
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const p=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const lerp=(a,b,x)=>a+(b-a)*x;
+const M=k=>(window.MARKS&&MARKS[k]!=null)?MARKS[k]:0;
+const S=k=>M(k);                                     // inicio de escena
+const E=k=>{const n={S1:'S2',S2:'S3',S3:'S4',S4:'S5',S5:'S6',S6:'S7'}[k];return n?M(n):DUR};
+// pseudo-aleatorio fijo
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+
+// ---------------- motor ----------------
+const renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(1080,1920,false);
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.92;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#cfc6b6');
+scene.fog=new THREE.Fog('#cfc6b6',28,70);
+const cam=new THREE.PerspectiveCamera(38,1080/1920,0.1,200);
+
+scene.add(new THREE.HemisphereLight('#fff4e6','#8f8577',0.5));
+const sun=new THREE.DirectionalLight('#fff0dc',1.55);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=6;sun.shadow.bias=-0.0006;
+const sc=sun.shadow.camera;sc.left=-14;sc.right=14;sc.top=14;sc.bottom=-14;sc.near=1;sc.far=60;
+scene.add(sun);scene.add(sun.target);
+function sunAt(x,z){sun.position.set(x+6,18,z+9);sun.target.position.set(x,0,z)}
+
+const MAT={};
+const mat=c=>MAT[c]||(MAT[c]=new THREE.MeshStandardMaterial({color:c,roughness:0.88,metalness:0}));
+function mesh(geo,c,x=0,y=0,z=0,cast=true){const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;return m}
+const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+
+// piso de baldosas
+function tiles(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ g.fillStyle='#e8e0d1';g.fillRect(0,0,256,256);g.fillStyle='#e2d9c9';g.fillRect(0,0,128,128);g.fillRect(128,128,128,128);
+ g.strokeStyle='#d3c9b7';g.lineWidth=3;g.strokeRect(0,0,256,256);g.beginPath();g.moveTo(128,0);g.lineTo(128,256);g.moveTo(0,128);g.lineTo(256,128);g.stroke();
+ const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(60,60);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=8;return tx}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.MeshStandardMaterial({map:tiles(),roughness:0.95}));
+floor.rotation.x=-Math.PI/2;floor.position.set(20,0,0);floor.receiveShadow=true;scene.add(floor);
+
+// ---------------- personajes ----------------
+const G={torso:new THREE.CapsuleGeometry(0.25,0.42,6,14),head:new THREE.SphereGeometry(0.19,20,16),hair:new THREE.SphereGeometry(0.205,20,16,0,Math.PI*2,0,Math.PI*0.55),
+ leg:new THREE.CapsuleGeometry(0.095,0.55,4,10),arm:new THREE.CapsuleGeometry(0.075,0.46,4,10),shoe:new THREE.SphereGeometry(0.1,10,8)};
+const SHIRTS=['#6f9a8b','#b9756f','#8fb3c9','#8b7fa8','#d7cfc0','#7e8f6a','#a7665a','#5f7896','#6c8f7d','#9aa3a8'];
+const PANTS=['#2f3447','#3b3a3f','#4a4f5c','#5b4b3f','#2b3a3a'];
+const SKIN=['#e2b896','#c58e6a','#8d5a3f','#f0cfb2','#a8724f'];
+const HAIR=['#2b2320','#5a3a26','#bfb6ad','#7a4a2a','#1d1b1d','#c9a06a'];
+const pick=a=>a[Math.floor(rnd()*a.length)];
+function person(o={}){
+ const g=new THREE.Group();const shirt=o.shirt||pick(SHIRTS),pants=o.pants||pick(PANTS),skin=o.skin||pick(SKIN),hair=o.hair||pick(HAIR);
+ const s=o.scale||(0.92+rnd()*0.14);g.scale.setScalar(s);
+ const body=new THREE.Group();g.add(body);
+ const t=mesh(G.torso,shirt,0,1.2,0);t.scale.set(1,1,0.72);body.add(t);
+ const h=mesh(G.head,skin,0,1.78,0);body.add(h);
+ const hr=mesh(G.hair,hair,0,1.8,-0.025);hr.rotation.x=-0.35;body.add(hr);
+ const legs=[],arms=[];
+ for(const sx of [-1,1]){
+  const lp=new THREE.Group();lp.position.set(0.12*sx,0.88,0);const l=mesh(G.leg,pants,0,-0.4,0);lp.add(l);
+  const sh=mesh(G.shoe,'#2a2a30',0,-0.8,0.05);sh.scale.set(1,0.6,1.5);lp.add(sh);body.add(lp);legs.push(lp);
+  const ap=new THREE.Group();ap.position.set(0.31*sx,1.42,0);const a=mesh(G.arm,shirt,0,-0.27,0);ap.add(a);
+  const hd=mesh(G.shoe,skin,0,-0.56,0);hd.scale.setScalar(0.8);ap.add(hd);ap.rotation.z=0.08*sx;body.add(ap);arms.push(ap);
+ }
+ scene.add(g);
+ return {g,body,legs,arms,ph:rnd()*6,head:h};
+}
+// pose: pos (x,z), dirección (ángulo), cuánto camina (fase) y respiración
+function pose(P,x,z,ang,walk,amp,t){
+ P.g.position.set(x,0,z);P.g.rotation.y=ang;
+ const sw=Math.sin(walk*5.2)*0.55*amp;
+ P.legs[0].rotation.x=sw;P.legs[1].rotation.x=-sw;P.arms[0].rotation.x=-sw*0.8;P.arms[1].rotation.x=sw*0.8;
+ P.body.position.y=Math.abs(Math.cos(walk*5.2))*0.05*amp+Math.sin(t*2+P.ph)*0.006;
+ P.body.rotation.z=Math.sin(t*0.9+P.ph)*0.015*(1-amp);
+}
+const faceTo=(dx,dz)=>Math.atan2(dx,dz);
+
+// ---------------- supermercado: 3 filas ----------------
+const LX=[-2.1,0,2.1];
+for(let i=0;i<3;i++){const x=LX[i];
+ scene.add(mesh(box(0.8,0.9,2.6),'#6e7c8d',x+1.0,0.45,-1.3));
+ scene.add(mesh(box(0.5,0.04,2.2),'#2a2d36',x+0.95,0.92,-1.2,false));
+ scene.add(mesh(box(0.42,0.28,0.4),'#3b3f4c',x+1.05,1.05,-2.2));
+ scene.add(mesh(box(0.06,1.6,0.06),'#3b3f4c',x+1.35,0.8,-2.55));
+ // letrero de caja
+ const sg=mesh(box(0.9,0.5,0.08),'#ff7a45',x+1.35,1.75,-2.55);scene.add(sg);
+ const cj=person({shirt:'#3e6e8e'});pose(cj,x+1.85,-1.5,-Math.PI/2,0,0,0);cj.static=true;
+}
+// estantes del fondo
+for(let k=0;k<6;k++){const x=-8+k*3.2;scene.add(mesh(box(2.8,2.2,0.8),'#b9ad9a',x,1.1,-6.5));
+ for(let r=0;r<3;r++)for(let c=0;c<5;c++)scene.add(mesh(box(0.42,0.45,0.5),pick(['#c96f5a','#e0b04f','#6f9a8b','#8b7fa8','#e8e2d6','#5f7896']),x-1.1+c*0.55,0.45+r*0.7,-6.05,false));}
+// plantas
+function plant(x,z,s=1){const gp=new THREE.Group();gp.add(mesh(new THREE.CylinderGeometry(0.35,0.28,0.6,16),'#8a7f73',0,0.3,0));
+ for(let k=0;k<5;k++){const b=mesh(new THREE.IcosahedronGeometry(0.55+rnd()*0.25,1),pick(['#4f7d4a','#5c8c55','#46703f']),(rnd()-.5)*0.7,0.9+rnd()*0.7,(rnd()-.5)*0.7);gp.add(b)}
+ gp.position.set(x,0,z);gp.scale.setScalar(s);scene.add(gp)}
+plant(-5.4,4.5,1.2);plant(5.6,1.5,1.3);plant(-5.6,-3.5,1.1);plant(5.8,8.5,1.2);
+
+// filas: personas y eventos de "cobro"
+const NQ=9,SP=0.95;
+const lanes=LX.map(()=>[]);
+const ME_LANE=1,ME_IDX=3;
+for(let i=0;i<3;i++)for(let j=0;j<NQ;j++){
+ const o=(i===ME_LANE&&j===ME_IDX)?{shirt:'#ff7a45',pants:'#2f3447',skin:'#d9a47f',hair:'#2b2320',scale:1}:{};
+ lanes[i].push(person(o));}
+const ME=lanes[ME_LANE][ME_IDX];
+// aro naranja bajo "tú"
+const ring=new THREE.Mesh(new THREE.RingGeometry(0.5,0.62,48),new THREE.MeshBasicMaterial({color:'#ff7a45',transparent:true}));
+ring.rotation.x=-Math.PI/2;ring.position.y=0.02;scene.add(ring);
+// brillo verde bajo filas ganadoras
+const glows=[0,2].map(i=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1.3,9),new THREE.MeshBasicMaterial({color:'#5fd39a',transparent:true,opacity:0,depthWrite:false}));
+ m.rotation.x=-Math.PI/2;m.position.set(LX[i],0.015,4.2);scene.add(m);return m});
+
+let EV=null;
+function events(){ // tiempos en que cada caja termina de cobrar (dependen de las marcas de la voz)
+ const a=S('S1')+0.6,end=S('S6');const ev=[[],[],[]];
+ for(let t=a+0.2;t<end;t+=2.3)ev[0].push(t);
+ for(let t=a+1.3;t<end;t+=2.0)ev[2].push(t);
+ ev[1].push(S('S3')+1.0); // la tuya avanza una sola vez
+ return ev.map(l=>l.slice(0,NQ-2));
+}
+const served=(evs,t)=>evs.reduce((s,e)=>s+eio(p(t,e,e+0.9)),0);
+function laneUpdate(t){
+ for(let i=0;i<3;i++){const sv=served(EV[i],t),sv0=served(EV[i],t-0.06);
+  lanes[i].forEach((P,j)=>{
+   const sl=j-sv,sl0=j-sv0;const z=sl>=0?0.6+sl*SP:0.6+sl*3.2;const z0=sl0>=0?0.6+sl0*SP:0.6+sl0*3.2;
+   const sp=Math.abs(z-z0)/0.06;const amp=cl(sp*0.9);
+   P.g.visible=z>-9;
+   pose(P,LX[i]+(j%2?0.04:-0.04),z,Math.PI,-z,amp,t);
+  });}
+}
+
+// ---------------- banco: una sola fila serpiente ----------------
+const BX=40; // zona aparte
+const BK=[-2.6,0,2.6];
+for(const x of BK){scene.add(mesh(box(1.8,1.1,0.8),'#5f7896',BX+x,0.55,-2.6));scene.add(mesh(box(1.9,0.06,0.9),'#e8e2d6',BX+x,1.13,-2.6,false));
+ const sg=mesh(box(0.9,0.42,0.08),'#ff7a45',BX+x,2.4,-2.9);scene.add(sg);
+ const cj=person({shirt:'#2f3447'});pose(cj,BX+x,-3.4,0,0,0,0);}
+plant(BX-5.3,-2.5,1.2);plant(BX+5.4,5.5,1.2);
+// postes y cintas
+const PATH=[[0,0.4],[3.2,0.4],[3.2,1.6],[-3.2,1.6],[-3.2,2.8],[3.2,2.8],[3.2,4.0],[-3.2,4.0]];
+const post=new THREE.CylinderGeometry(0.05,0.05,1,10),base=new THREE.CylinderGeometry(0.16,0.18,0.06,16);
+function poste(x,z){scene.add(mesh(post,'#8d9096',BX+x,0.5,z));scene.add(mesh(base,'#5d6066',BX+x,0.03,z))}
+function cinta(x1,x2,z){for(let x=x1;x<=x2+1e-6;x+=(x2-x1)/Math.max(1,Math.round((x2-x1)/1.6)))poste(x,z);
+ scene.add(mesh(box(x2-x1,0.07,0.02),'#b8494b',BX+(x1+x2)/2,0.92,z,false))}
+cinta(-1.0,3.8,1.0);cinta(-3.8,2.6,2.2);cinta(-2.6,3.8,3.4);cinta(-3.8,2.6,4.6);cinta(-1.0,1.0,-0.4);
+const segL=[];let PL=0;for(let k=1;k<PATH.length;k++){const d=Math.hypot(PATH[k][0]-PATH[k-1][0],PATH[k][1]-PATH[k-1][1]);segL.push(d);PL+=d}
+function along(s){ // punto y dirección de avance (hacia el frente) a distancia s del frente
+ s=cl(s,0,PL);for(let k=0;k<segL.length;k++){if(s<=segL[k]||k===segL.length-1){const a=PATH[k],b=PATH[k+1],u=s/segL[k];
+  return {x:lerp(a[0],b[0],u),z:lerp(a[1],b[1],u),ang:faceTo(a[0]-b[0],a[1]-b[1])}}s-=segL[k]}}
+const NB=14,BSP=0.85;const bank=[];for(let j=0;j<NB;j++)bank.push(person());
+function bankEvents(){const a=S('S6')+0.3,ev=[];for(let j=0;j<NB;j++)ev.push(a+j*1.05);return ev}
+let BEV=null;
+function bankUpdate(t){
+ const sv=served(BEV,t),sv0=served(BEV,t-0.06);
+ bank.forEach((P,j)=>{
+  let x,z,ang,amp;
+  const sl=j-sv,sl0=j-sv0;
+  if(sl>=0){const q=along(sl*BSP),q0=along(sl0*BSP);x=q.x;z=q.z;ang=q.ang;amp=cl(Math.hypot(q.x-q0.x,q.z-q0.z)/0.06*0.9);}
+  else{ // va a su caja (j%3) y se queda
+   const k=j%3,u=eio(p(t,BEV[j]+0.45,BEV[j]+1.7));const tx=BK[k],tz=-1.9;
+   x=lerp(0,tx,u);z=lerp(0.4,tz,u);ang=faceTo(tx-0,tz-0.4);amp=u>0&&u<1?1:0;if(u>=1)ang=Math.PI;
+   // la siguiente persona en esa caja la empuja a irse
+   if(j+3<NB){const v=p(t,BEV[j+3]+0.2,BEV[j+3]+2.2);if(v>0){x=tx+(k-1)*v*0.5+ (k===1?1.2*v:0);z=tz+0.6*v-0.2;ang=faceTo(k===0?-1:1,0.4);amp=1;x=tx+(k===0?-1:1)*v*7;z=tz+v*2.5;}}
+  }
+  pose(P,BX+x,z,ang,(x+z)*0.9,amp,t);
+ });
+}
+
+// ---------------- etiquetas 2D ancladas al mundo ----------------
+const LB=$('labels');
+function mk(cls,txt){const d=document.createElement('div');d.className=cls;d.innerHTML=txt;LB.appendChild(d);return d}
+const L={
+ tu:mk('pill or sm','TÚ'),
+ suerte:mk('pill','¿Mala suerte?'),
+ mate:mk('pill or','Matemática'),
+ b1:mk('badge','1'),b2:mk('badge on','2'),b3:mk('badge','3'),
+ unotres:mk('pill or','1 de 3'),
+ gana1:mk('pill gr sm','Más rápida'),gana3:mk('pill gr sm','Más rápida'),
+ dostres:mk('pill','2 de cada 3 veces'),
+ una:mk('pill or','1 fila → 3 cajas'),
+ justa:mk('pill gr','Espera más justa'),
+ cambias:mk('pill or','¿Te cambias?'),
+};
+const V=new THREE.Vector3();
+function place(el,x,y,z,k,dy=0){ // k = 0..1 aparición
+ V.set(x,y,z).project(cam);const sx=(V.x*0.5+0.5)*1080,sy=(-V.y*0.5+0.5)*1920;
+ const vis=k>0.001&&V.z<1;el.style.opacity=vis?cl(k*1.4):0;if(!vis)return;
+ const s=Math.max(0.001,back(cl(k)));
+ if(el.classList.contains('badge'))el.style.transform=`translate(${sx}px,${sy+dy}px) scale(${s})`;
+ else el.style.transform=`translate(${sx}px,${sy+dy}px) translate(-50%,-100%) scale(${s})`;
+}
+function placeS(el,sx,sy,k){el.style.opacity=k>0.001?cl(k*1.4):0;if(k<=0.001)return;const sc=Math.max(0.001,back(cl(k)));
+ el.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-100%) scale(${sc})`}
+const win=(t,a,b,fi=0.35,fo=0.25)=>t<a||t>b+fo?0:Math.min(p(t,a,a+fi),1-p(t,b,b+fo))>0?(t<a+fi?p(t,a,a+fi):1-p(t,b,b+fo)):0;
+
+// recuerdos (S5)
+const MEML=[],MEMW=[];
+for(let k=0;k<7;k++){const d=document.createElement('div');d.className='chip';d.textContent=['La fila lenta','Otra vez yo','¡Siempre a mí!','Se movió la otra','Me cambié… y peor','Perdí','Perdí de nuevo'][k];$('memL').appendChild(d);MEML.push(d)}
+for(let k=0;k<3;k++){const d=document.createElement('div');d.className='chip';d.textContent=['Gané','Fui rápido','Gané'][k];$('memW').appendChild(d);MEMW.push(d)}
+
+// ---------------- cámara por escena ----------------
+const v3=(x,y,z)=>new THREE.Vector3(x,y,z);
+function shot(t){
+ const me=ME.g.position;
+ const s1=S('S1'),s2=S('S2'),s3=S('S3'),s4=S('S4'),s5=S('S5'),s6=S('S6'),s7=S('S7');
+ let pos,look;
+ if(t<s2){ // cenital que baja y gira (como dron)
+  const u=eo(p(t,s1,s2));pos=v3(lerp(1.5,0.6,u),lerp(26,17,u),lerp(6.0,9.5,u));look=v3(0,0,lerp(4.4,3.6,u));
+ }else if(t<s3){ // acercamiento a "tú"
+  const u=eio(p(t,s2,s2+1.4));const a=v3(0.6,17,9.5),b=v3(me.x+1.05,3.8,me.z+5.0);
+  pos=a.clone().lerp(b,u);pos.x+=Math.sin(t*0.4)*0.15*u;look=v3(0,0,3.6).lerp(v3(me.x,1.4,me.z-0.6),u);
+ }else if(t<s5){ // vista alta desde atrás de las filas
+  const u=eio(p(t,s3,s3+1.6));const a=v3(me.x+1.05,3.8,me.z+5.0),b=v3(0,14.5,17.5);
+  pos=a.clone().lerp(b,u);const d=p(t,s3+1.6,s5);pos.z-=d*1.0;
+  look=v3(me.x,1.4,me.z-0.6).lerp(v3(0,0,2.2),u);
+ }else if(t<s6){ // primer plano de "tú" pensando
+  const u=eio(p(t,s5,s5+1.3));const a=v3(0,14.5,16.5),b=v3(me.x-1.7,5.0,me.z+3.3);
+  pos=a.clone().lerp(b,u);const d=p(t,s5+1.3,s6);pos.z+=d*0.4;
+  look=v3(0,0,2.2).lerp(v3(me.x+0.3,1.0,me.z-0.4),u);
+ }else if(t<s7){ // banco: fila serpiente
+  const u=eo(p(t,s6,s7));pos=v3(BX+lerp(5,2.5,u),lerp(14,11.5,u),lerp(14,12,u));look=v3(BX+lerp(0.8,0,u),0,lerp(1.2,0.8,u));
+ }else{ // de vuelta a "tú", mirando a la otra fila
+  const u=eo(p(t,s7,DUR));pos=v3(me.x-1.7,lerp(5.0,4.4,u),me.z+lerp(3.4,3.0,u));look=v3(me.x+lerp(0.6,1.1,u),1.3,me.z-1.5);
+ }
+ cam.position.copy(pos);cam.lookAt(look);cam.updateMatrixWorld();
+ sunAt(t>=s6&&t<s7?BX:0,3);
+}
+
+// ---------------- subtítulos por frase ----------------
+const W=WORDS.map(([w,s,e])=>({br:w.endsWith('|'),w:w.replace('|',''),s:s/1000,e:e/1000}));
+const GR=[];let cur=[];W.forEach((x,i)=>{cur.push(i);if(x.br){GR.push(cur);cur=[]}});if(cur.length)GR.push(cur);
+function capRender(t){
+ let gi=-1;for(let i=0;i<GR.length;i++){if(W[GR[i][0]].s<=t+0.03)gi=i}
+ if(gi<0||t>W[W.length-1].e+0.6){$('cap').style.opacity=0;return}
+ const g=GR[gi],g0=W[g[0]].s,k=eo(p(t,g0-0.03,g0+0.18));
+ $('cap').style.opacity=cl(k*1.3);$('cap').style.transform=`translateY(${(1-k)*18}px)`;
+ $('cap').innerHTML=g.map(i=>KEYS.has(W[i].w)?`<b>${W[i].w}</b>`:W[i].w).join(' ');
+}
+
+function render(t){
+ if(!EV){EV=events();BEV=bankEvents()}
+ seed=7;
+ laneUpdate(t);bankUpdate(t);
+ const me=ME.g.position;
+ ring.position.x=me.x;ring.position.z=me.z;ring.scale.setScalar(1+Math.sin(t*4)*0.06);
+ const s2=S('S2'),s3=S('S3'),s4=S('S4'),s5=S('S5'),s6=S('S6'),s7=S('S7');
+ ME.g.rotation.y=Math.PI-0.7*eio(p(t,s7+0.4,s7+1.4));
+ glows.forEach(g=>g.material.opacity=0.35*win(t,s4+0.3,s5-0.1,0.5,0.4));
+ shot(t);
+ // etiquetas
+ place(L.tu,me.x,2.05,me.z,win(t,0.5,s6-0.2),-10);
+ placeS(L.suerte,540,1560,win(t,s2+1.0,s2+(s3-s2)*0.5));
+ placeS(L.mate,540,1560,win(t,s2+(s3-s2)*0.55,s3-0.1));
+ const bk=win(t,s3+1.7,s5-0.2);
+ LX.forEach((x,i)=>place(L['b'+(i+1)],x,2.5,5.2,cl(bk*1.2-(i*0.15))));
+ placeS(L.unotres,540,1560,win(t,s3+(s4-s3)*0.72,s4-0.05));
+ place(L.gana1,LX[0],2.3,6.6,win(t,s4+0.6,s5-0.1));
+ place(L.gana3,LX[2],2.3,6.6,win(t,s4+0.8,s5-0.1));
+ placeS(L.dostres,540,1560,win(t,s4+(s5-s4)*0.35,s5-0.1));
+ placeS(L.una,540,1500,win(t,s6+0.8,s7-0.1));
+ placeS(L.justa,540,1640,win(t,s6+(s7-s6)*0.6,s7-0.1));
+ placeS(L.cambias,700,1000,win(t,s7+(DUR-s7)*0.35,DUR+1));
+ // recuerdos
+ const mk5=win(t,s5+0.9,s6-0.15,0.3,0.2);$('mem').style.opacity=mk5;
+ const sl=s5+(s6-s5)*0.3,sw=s5+(s6-s5)*0.62;
+ MEML.forEach((d,k)=>{const q=back(p(t,sl+k*0.22,sl+k*0.22+0.35));d.style.opacity=cl(q*1.4);d.style.transform=`scale(${Math.max(0.001,q)})`});
+ MEMW.forEach((d,k)=>{const q=back(p(t,sw+k*0.25,sw+k*0.25+0.35));const f=p(t,sw+1.2,sw+2.2);d.style.opacity=cl(q*1.4)*(1-0.8*f);d.style.transform=`scale(${Math.max(0.001,q)*(1-0.15*f)})`;d.style.filter=`blur(${f*5}px) grayscale(${f})`});
+ // destello en cortes
+ const cuts=[s6,s7];let fl=0;cuts.forEach(c=>{fl=Math.max(fl,1-p(Math.abs(t-c),0,0.25))});$('flash').style.opacity=fl*0.55;
+ renderer.render(scene,cam);
+ capRender(t);
+ $('progf').style.width=(cl(t/DUR)*800)+'px';
+}
+window.render=render;render(0);
+</script></body></html>

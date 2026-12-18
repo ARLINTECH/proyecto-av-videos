@@ -18,7 +18,8 @@ def dur_audio(wav):
 
 def abrir(pw, carpeta):
     exe = os.environ.get("CHROME_PATH") or None
-    b = pw.chromium.launch(executable_path=exe, args=["--force-color-profile=srgb", "--font-render-hinting=none"])
+    b = pw.chromium.launch(executable_path=exe, args=["--force-color-profile=srgb", "--font-render-hinting=none",
+                                                       "--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--ignore-gpu-blocklist"])
     pg = b.new_page(viewport={"width": 1080, "height": 1920})
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))

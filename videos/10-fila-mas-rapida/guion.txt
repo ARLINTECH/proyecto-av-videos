@@ -1,0 +1,11 @@
+# 10 — ¿Por qué la otra fila siempre avanza más rápido? (~45 s) · prueba de estilo 3D
+# Fuentes: probabilidad simple (con 3 filas, la tuya es la más rápida 1 de cada 3 veces);
+# teoría de colas: una sola fila para varias cajas reparte la espera de forma más pareja (bancos, aeropuertos);
+# sesgo de negatividad: recordamos más lo malo que lo bueno.
+[excited] {S1} ¿Por qué la *otra* fila…| siempre avanza más rápido?|
+{S2} No es mala suerte.| Es pura *matemática*.|
+{S3} Imagina que hay *tres* filas.| Tú eliges una.| La probabilidad de que la tuya sea la más rápida…| es solo *una* de *tres*.|
+{S4} O sea…| dos de cada tres veces,| *otra* fila te va a ganar.|
+{S5} Y tu cerebro lo empeora:| recuerdas cada vez que *pierdes*…| y olvidas cuando *ganas*.|
+{S6} Por eso muchos bancos y aeropuertos| usan una sola fila *serpiente*| para todas las cajas.| Así nadie elige mal…| y la espera es más *justa*.|
+{S7} ¿Y tú…| te *cambias* de fila| cuando la otra avanza?|
