@@ -213,7 +213,7 @@ plant(Z5-6,4,1.2);plant(Z5+6,5,1.1);
 // ---------------- Z6: cobre dentro ----------------
 const Z6=200;
 ground(Z6,0,40,40,'#2b3d4f');
-const g6=gem(2.0);g6.position.set(Z6,2.2,0);
+const g6=gem(1.6);g6.position.set(Z6,2.2,0);
 const CU=new THREE.MeshStandardMaterial({color:'#e08a3c',metalness:0.75,roughness:0.3,emissive:'#7a3a10',emissiveIntensity:0.5,flatShading:true});
 const cus=Array.from({length:14},(_,i)=>{const m=new THREE.Mesh(new THREE.OctahedronGeometry(0.16,0),CU);scene.add(m);return m});
 // ---------------- Z7: piedra nacional ----------------
@@ -306,7 +306,7 @@ function shot(t){
   pos=v3(Z5+lerp(-3,-1,u),lerp(6,4.2,u),lerp(10,7.5,u));look=v3(Z5,1,lerp(-1,-2,u));
  }else if(t<s8){ // cobre
   const u=eo(p(t,s7,s8));zx=Z6;scene.background=BG_DARK;scene.fog.near=40;scene.fog.far=90;
-  const a=t*0.35;const r=lerp(9,5.2,u);pos=v3(Z6+Math.sin(a)*r,lerp(6,3.6,u),Math.cos(a)*r);look=v3(Z6,2.1,0);
+  const a=t*0.35;const r=lerp(13,9.5,u);pos=v3(Z6+Math.sin(a)*r,lerp(7.5,5,u),Math.cos(a)*r);look=v3(Z6,2.1,0);
  }else{ // plaza: piedra nacional
   const u=eo(p(t,s8,DUR));zx=Z7;scene.background=BG_SKY;
   pos=v3(Z7+lerp(5,2.5,u),lerp(12,6.5,u),lerp(13,8.5,u));look=v3(Z7+0.6,1.4,0);
