@@ -1,4 +1,4 @@
-"""Paso 1 y 2: voz con Speko (Omar, latino neutro) y tiempos por palabra (words.js).
+"""Paso 1 y 2: voz con Speko (Christian a 1.25x) y tiempos por palabra (words.js).
 
 Uso: python scripts/voz.py videos/05-modo-oscuro
 
@@ -14,9 +14,10 @@ solo rehace words.js cuando hace falta.
 """
 import difflib, hashlib, json, os, re, subprocess, sys, unicodedata
 
-VOZ = {  # Voz oficial: "Omar - Calm & Friendly", español latino neutro (Arlin pidió voz neutra el 18-dic-2026).
+VOZ = {  # Voz oficial: "Christian - Colombian, Warm and Natural" a 1.25x (elegida por Arlin el 18-dic-2026).
     # Antes: Ask Mono ElLTxvmpawbzjs3bh2HE. Arlin quiere LA MISMA voz en todos los videos: no cambiarla por video.
-    "voice": os.environ.get("SPEKO_VOICE", "bAS2i8FXj4vNSpewPB75"),
+    "voice": os.environ.get("SPEKO_VOICE", "vLPGsiE8zYNfci2LFqMi"),
+    "speed": float(os.environ.get("SPEKO_SPEED", "1.25")),  # se aplica con ffmpeg (atempo, sin cambiar el tono)
     "model": os.environ.get("SPEKO_MODEL", "eleven_v3_conversational"),
     "provider": os.environ.get("SPEKO_PROVIDER", "elevenlabs"),
     "language": "es",
@@ -81,7 +82,7 @@ def sintetizar(texto, destino):
     if "pcm" in r.content_type:
         rate = re.search(r"rate=(\d+)", r.content_type)
         fmt = ["-f", "s16le", "-ar", rate.group(1) if rate else "24000", "-ac", "1"]
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *fmt, "-i", crudo, "-ar", "44100", "-ac", "1", destino], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *fmt, "-i", crudo, "-af", f"atempo={VOZ['speed']}", "-ar", "44100", "-ac", "1", destino], check=True)
     os.remove(crudo)
 
 
