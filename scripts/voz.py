@@ -1,4 +1,4 @@
-"""Paso 1 y 2: voz con Speko (Christian a 1.25x) y tiempos por palabra (words.js).
+"""Paso 1 y 2: voz con Speko (Mizael a 1.25x) y tiempos por palabra (words.js).
 
 Uso: python scripts/voz.py videos/05-modo-oscuro
 
@@ -14,9 +14,9 @@ solo rehace words.js cuando hace falta.
 """
 import difflib, hashlib, json, os, re, subprocess, sys, unicodedata
 
-VOZ = {  # Voz oficial: "Christian - Colombian, Warm and Natural" a 1.25x (elegida por Arlin el 18-dic-2026).
+VOZ = {  # Voz oficial: "Mizael" (narrador mexicano, ElevenLabs v3) a 1.25x (elegida por Arlin el 19-dic-2026; antes Christian).
     # Antes: Ask Mono ElLTxvmpawbzjs3bh2HE. Arlin quiere LA MISMA voz en todos los videos: no cambiarla por video.
-    "voice": os.environ.get("SPEKO_VOICE", "vLPGsiE8zYNfci2LFqMi"),
+    "voice": os.environ.get("SPEKO_VOICE", "HRUUrQrYM9LfgDbWoMXS"),
     "speed": float(os.environ.get("SPEKO_SPEED", "1.25")),  # se aplica con ffmpeg (atempo, sin cambiar el tono)
     "model": os.environ.get("SPEKO_MODEL", "eleven_v3_conversational"),
     "provider": os.environ.get("SPEKO_PROVIDER", "elevenlabs"),
