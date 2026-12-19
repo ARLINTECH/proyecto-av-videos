@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#d9d2c5;font-family:Inter,-apple-system,'Helvetica Neue',sans-serif}
+#gl{position:absolute;left:0;top:0;width:1080px;height:1920px}
+/* desenfoque arriba y abajo (look de maqueta / tilt-shift) */
+.blur{position:absolute;left:0;width:1080px;height:420px;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#bt{top:0;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
+#bb{bottom:0;-webkit-mask-image:linear-gradient(transparent,#000 65%);mask-image:linear-gradient(transparent,#000 65%)}
+#topg{position:absolute;left:0;top:0;width:1080px;height:520px;background:linear-gradient(#2a2430a0,#2a243055 45%,transparent)}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse 75% 60% at 50% 52%,transparent 55%,#2a243033 100%);pointer-events:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#cap{position:absolute;top:170px;left:60px;width:960px;text-align:center;font-weight:800;font-size:80px;line-height:1.1;color:#fff;letter-spacing:-1px;
+ text-shadow:0 4px 0 #00000040,0 6px 26px #00000080,0 0 4px #0008}
+#cap b{color:#ff7a45;font-weight:900}
+#labels{position:absolute;inset:0}
+.pill{position:absolute;transform-origin:50% 100%;background:#262833ee;color:#fff;font-weight:800;font-size:46px;padding:18px 36px;border-radius:22px;white-space:nowrap;
+ box-shadow:0 12px 30px #0005;opacity:0}
+.pill.or{background:#ff7a45;color:#1d1a22}
+.pill.gr{background:#3fae7a}
+.pill.rd{background:#e5484d}
+.pill.sm{font-size:40px;padding:14px 28px;border-radius:18px}
+.badge{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:#fff;color:#262833;font-weight:900;font-size:54px;line-height:96px;text-align:center;
+ box-shadow:0 8px 20px #0004;opacity:0}
+.badge.on{background:#ff7a45;color:#fff}
+#panel{position:absolute;left:120px;top:520px;width:840px;opacity:0;background:#1d1f27ee;border-radius:34px;padding:34px 40px;box-shadow:0 20px 50px #0007}
+#panel .h{font-weight:900;font-size:42px;color:#ff7a45;margin-bottom:18px}
+#codes{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 26px}
+#codes .c{font-family:'JetBrains Mono',Menlo,monospace;font-weight:700;font-size:48px;color:#fff;background:#ffffff14;border-radius:16px;padding:8px 22px;opacity:0}
+#codes .c.ok{background:#3fae7a}
+#codes .c i{font-style:normal;color:#ffffff70;font-size:32px;margin-right:14px}
+#vids{position:absolute;left:90px;top:1360px;width:900px;display:flex;gap:22px;justify-content:center;opacity:0}
+#vids .v{width:150px;height:150px;border-radius:26px;background:#262833ee;color:#fff;font-weight:900;font-size:80px;line-height:150px;text-align:center;box-shadow:0 12px 26px #0006;opacity:0}
+#vids .v.ok{background:#3fae7a}#vids .v.no{background:#e5484d}
+#big{position:absolute;left:0;width:1080px;top:700px;text-align:center;font-weight:900;font-size:230px;color:#fff;text-shadow:0 10px 40px #0009;opacity:0}
+#big small{display:block;font-size:52px;font-weight:800;margin-top:-10px}
+#brand{position:absolute;bottom:70px;width:100%;text-align:center;font-family:'JetBrains Mono',Menlo,monospace;font-weight:700;font-size:28px;color:#fff;text-shadow:0 2px 8px #0009}
+#brand b{color:#ff7a45}
+#prog{position:absolute;bottom:40px;left:140px;width:800px;height:8px;border-radius:4px;background:#ffffff50}
+#progf{height:8px;border-radius:4px;background:#ff7a45;width:0}
+</style></head><body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<div class="blur" id="bt"></div><div class="blur" id="bb"></div>
+<div id="vig"></div><div id="topg"></div>
+<div id="labels"></div>
+<div id="panel"><div class="h">GPT-6.3 Astra · 10 intentos</div><div id="codes"></div></div>
+<div id="vids"></div>
+<div id="big">0,1 %<small>de acertar por suerte</small></div>
+<div id="flash"></div>
+<div id="cap"></div>
+<div id="brand">@<b>proyecto</b>_av</div>
+<div id="prog"><div id="progf"></div></div>
+<script src="../../plantilla/lib/three.min.js"></script>
+<script src="words.js"></script>
+<script>
+// Video 11 — ¿Una IA adivina tu PIN viéndote teclear? Estilo 3D (Three.js).
+// words.js (generado por GitHub) trae WORDS, KEYS, MARKS y DUR. render(t) es determinista.
+const DUR=window.DUR||45;
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const p=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const lerp=(a,b,x)=>a+(b-a)*x;
+const M=k=>(window.MARKS&&MARKS[k]!=null)?MARKS[k]:0;
+const S=k=>M(k);                                     // inicio de escena
+// pseudo-aleatorio fijo
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+
+// ---------------- motor ----------------
+const renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(1080,1920,false);
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;THREE.ColorManagement.legacyMode=false;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#cfc6b6');
+scene.fog=new THREE.Fog('#cfc6b6',28,70);
+const cam=new THREE.PerspectiveCamera(38,1080/1920,0.1,200);
+
+scene.add(new THREE.HemisphereLight('#fff4e6','#8f8577',1.1));
+const sun=new THREE.DirectionalLight('#fff0dc',2.6);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=6;sun.shadow.bias=-0.0006;
+const sc=sun.shadow.camera;sc.left=-14;sc.right=14;sc.top=14;sc.bottom=-14;sc.near=1;sc.far=60;
+scene.add(sun);scene.add(sun.target);
+function sunAt(x,z){sun.position.set(x+6,18,z+9);sun.target.position.set(x,0,z)}
+
+const MAT={};
+const mat=c=>MAT[c]||(MAT[c]=new THREE.MeshStandardMaterial({color:c,roughness:0.88,metalness:0}));
+function mesh(geo,c,x=0,y=0,z=0,cast=true){const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;return m}
+const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+
+// piso de baldosas
+function tiles(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ g.fillStyle='#e8e0d1';g.fillRect(0,0,256,256);g.fillStyle='#e2d9c9';g.fillRect(0,0,128,128);g.fillRect(128,128,128,128);
+ g.strokeStyle='#d3c9b7';g.lineWidth=3;g.strokeRect(0,0,256,256);g.beginPath();g.moveTo(128,0);g.lineTo(128,256);g.moveTo(0,128);g.lineTo(256,128);g.stroke();
+ const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(60,60);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=8;return tx}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.MeshStandardMaterial({map:tiles(),roughness:0.95}));
+floor.rotation.x=-Math.PI/2;floor.position.set(20,0,0);floor.receiveShadow=true;scene.add(floor);
+
+// ---------------- personajes ----------------
+const G={torso:new THREE.CapsuleGeometry(0.25,0.42,6,14),head:new THREE.SphereGeometry(0.19,20,16),hair:new THREE.SphereGeometry(0.205,20,16,0,Math.PI*2,0,Math.PI*0.55),
+ leg:new THREE.CapsuleGeometry(0.095,0.55,4,10),arm:new THREE.CapsuleGeometry(0.075,0.46,4,10),shoe:new THREE.SphereGeometry(0.1,10,8)};
+const SHIRTS=['#6f9a8b','#b9756f','#8fb3c9','#8b7fa8','#d7cfc0','#7e8f6a','#a7665a','#5f7896','#6c8f7d','#9aa3a8'];
+const PANTS=['#2f3447','#3b3a3f','#4a4f5c','#5b4b3f','#2b3a3a'];
+const SKIN=['#e2b896','#c58e6a','#8d5a3f','#f0cfb2','#a8724f'];
+const HAIR=['#2b2320','#5a3a26','#bfb6ad','#7a4a2a','#1d1b1d','#c9a06a'];
+const pick=a=>a[Math.floor(rnd()*a.length)];
+function person(o={}){
+ const g=new THREE.Group();const shirt=o.shirt||pick(SHIRTS),pants=o.pants||pick(PANTS),skin=o.skin||pick(SKIN),hair=o.hair||pick(HAIR);
+ const s=o.scale||(0.92+rnd()*0.14);g.scale.setScalar(s);
+ const body=new THREE.Group();g.add(body);
+ const t=mesh(G.torso,shirt,0,1.2,0);t.scale.set(1,1,0.72);body.add(t);
+ const h=mesh(G.head,skin,0,1.78,0);body.add(h);
+ const hr=mesh(G.hair,hair,0,1.8,-0.025);hr.rotation.x=-0.35;body.add(hr);
+ const legs=[],arms=[];
+ for(const sx of [-1,1]){
+  const lp=new THREE.Group();lp.position.set(0.12*sx,0.88,0);const l=mesh(G.leg,pants,0,-0.4,0);lp.add(l);
+  const sh=mesh(G.shoe,'#2a2a30',0,-0.8,0.05);sh.scale.set(1,0.6,1.5);lp.add(sh);body.add(lp);legs.push(lp);
+  const ap=new THREE.Group();ap.position.set(0.31*sx,1.42,0);const a=mesh(G.arm,shirt,0,-0.27,0);ap.add(a);
+  const hd=mesh(G.shoe,skin,0,-0.56,0);hd.scale.setScalar(0.8);ap.add(hd);ap.rotation.z=0.08*sx;body.add(ap);arms.push(ap);
+ }
+ scene.add(g);
+ return {g,body,legs,arms,ph:rnd()*6,head:h};
+}
+// pose: pos (x,z), dirección (ángulo), cuánto camina (fase) y respiración
+function pose(P,x,z,ang,walk,amp,t){
+ P.g.position.set(x,0,z);P.g.rotation.y=ang;
+ const sw=Math.sin(walk*5.2)*0.55*amp;
+ P.legs[0].rotation.x=sw;P.legs[1].rotation.x=-sw;P.arms[0].rotation.x=-sw*0.8;P.arms[1].rotation.x=sw*0.8;
+ P.body.position.y=Math.abs(Math.cos(walk*5.2))*0.05*amp+Math.sin(t*2+P.ph)*0.006;
+ P.body.rotation.z=Math.sin(t*0.9+P.ph)*0.015*(1-amp);
+}
+const faceTo=(dx,dz)=>Math.atan2(dx,dz);
+
+
+function plant(x,z,s=1){const gp=new THREE.Group();gp.add(mesh(new THREE.CylinderGeometry(0.35,0.28,0.6,16),'#8a7f73',0,0.3,0));
+ for(let k=0;k<5;k++){const b=mesh(new THREE.IcosahedronGeometry(0.55+rnd()*0.25,1),pick(['#4f7d4a','#5c8c55','#46703f']),(rnd()-.5)*0.7,0.9+rnd()*0.7,(rnd()-.5)*0.7);gp.add(b)}
+ gp.position.set(x,0,z);gp.scale.setScalar(s);scene.add(gp)}
+
+// ---------------- Z1: la grabación ----------------
+// persona de pie con el celular en las manos, mesa con laptop que la graba
+const ME=person({shirt:'#ff7a45',pants:'#2f3447',skin:'#d9a47f',hair:'#2b2320',scale:1});
+ME.g.position.set(0,0,0);
+ME.arms.forEach((a,i)=>{a.rotation.x=-1.15;a.rotation.z=(i?-1:1)*-0.32});
+const phone=new THREE.Group();phone.position.set(0,1.28,0.42);phone.rotation.x=-0.55;phone.scale.setScalar(0.62);ME.body.add(phone);
+phone.add(mesh(box(0.34,0.66,0.05),'#1c1d22',0,0,0));
+const scr=new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.6),new THREE.MeshBasicMaterial({color:'#6fc3ff'}));scr.position.z=0.027;phone.add(scr);
+const cover=mesh(box(0.4,0.72,0.03),'#2a2a30',0,0,0.06);phone.add(cover);
+const thumb=mesh(new THREE.SphereGeometry(0.06,10,8),'#d9a47f',0,0,0.1);phone.add(thumb);
+// mesa y laptop
+const T={x:0,z:2.6};
+scene.add(mesh(box(2.2,0.9,1.2),'#9b7a5a',T.x,0.45,T.z));scene.add(mesh(box(2.3,0.08,1.3),'#7a5a3e',T.x,0.94,T.z));
+const lap=new THREE.Group();lap.position.set(T.x,0.98,T.z);lap.rotation.y=Math.PI;scene.add(lap);
+lap.add(mesh(box(1.1,0.05,0.75),'#b8bcc4',0,0.025,0));
+const lid=new THREE.Group();lid.position.set(0,0.05,-0.36);lid.rotation.x=-0.25;lap.add(lid);
+lid.add(mesh(box(1.1,0.72,0.04),'#b8bcc4',0,0.36,0));
+const cam0=new THREE.Mesh(new THREE.SphereGeometry(0.035,12,10),new THREE.MeshBasicMaterial({color:'#ff3b30'}));cam0.position.set(0,0.68,-0.03);lid.add(cam0);
+// cono de visión de la cámara
+const cone=new THREE.Mesh(new THREE.ConeGeometry(0.9,2.4,32,1,true),new THREE.MeshBasicMaterial({color:'#ff7a45',transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
+cone.rotation.x=Math.PI/2;cone.position.set(T.x,1.55,T.z-1.25);scene.add(cone);
+// ondas de sonido
+const waves=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.TorusGeometry(0.4,0.04,8,48),new THREE.MeshBasicMaterial({color:'#ffd36b',transparent:true,opacity:0,depthWrite:false}));scene.add(m);return m});
+plant(-3,-2,1.2);plant(3.2,-1.5,1.1);
+scene.add(mesh(box(10,3,0.3),'#d8cfc0',0,1.5,-3.6));
+// ---------------- Z2: el teclado gigante ----------------
+const Z2=30;
+const keys=[];const KL=['1','2','3','4','5','6','7','8','9','','0',''];
+function keyTex(d){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#f4f1e8';g.fillRect(0,0,128,128);
+ g.fillStyle='#262833';g.font='900 84px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(d,64,70);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+KL.forEach((d,i)=>{if(!d)return;const r=Math.floor(i/3),c=i%3;const x=Z2+(c-1)*1.7,z=(r-1.5)*1.7;
+ const k=new THREE.Group();k.position.set(x,0,z);scene.add(k);
+ const base=mesh(new THREE.CylinderGeometry(0.72,0.78,0.35,32),'#e8e2d6',0,0.175,0);k.add(base);
+ const top=new THREE.Mesh(new THREE.CircleGeometry(0.7,32),new THREE.MeshStandardMaterial({map:keyTex(d),roughness:0.8}));top.rotation.x=-Math.PI/2;top.position.y=0.352;k.add(top);
+ keys.push({k,base,d});});
+const PIN=['7','2','9','4'];
+// figuritas alrededor del teclado (los "5 videos de una sola persona")
+const fans=[0,1,2,3,4].map(i=>{const P=person({shirt:'#ff7a45',pants:'#2f3447',skin:'#d9a47f',hair:'#2b2320'});return P});
+// ---------------- etiquetas 2D ancladas al mundo ----------------
+const LB=$('labels');
+function mk(cls,txt){const d=document.createElement('div');d.className=cls;d.innerHTML=txt;LB.appendChild(d);return d}
+const L={
+ pin:mk('pill or','¿Tu PIN?'),
+ rec:mk('pill rd sm','● REC'),
+ tapada:mk('pill','Pantalla tapada'),
+ cuatro:mk('pill gr','4 de 5'),
+ trampa:mk('pill rd','Trampa'),
+ sonido:mk('pill or','🔊 Sonido'),
+ vib:mk('pill','Vibración'),
+ silencio:mk('pill rd','Sin prueba en silencio 🔇'),
+ una:mk('pill','5 videos · 1 sola persona'),
+ noprob:mk('pill','No está probado'),
+ tapa:mk('pill gr','Tapa tu celular'),
+ mute:mk('pill or','Teclado sin sonido 🔇'),
+ camara:mk('pill or','¿Frente a una cámara?'),
+};
+// lista de 10 intentos y 5 videos
+const CODES=['3194','7294','0712','5521','7291','9024','1847','7249','6603','2290'];
+const CEL=CODES.map((c,i)=>{const d=document.createElement('div');d.className='c'+(c==='7294'?' ok':'');d.innerHTML=`<i>${i+1}.</i>${c}`;$('codes').appendChild(d);return d});
+const VID=['✓','✓','✗','✓','✓'].map(s=>{const d=document.createElement('div');d.className='v '+(s==='✓'?'ok':'no');d.textContent=s;$('vids').appendChild(d);return d});
+const V=new THREE.Vector3();
+function place(el,x,y,z,k,dy=0){ // k = 0..1 aparición
+ V.set(x,y,z).project(cam);const sx=(V.x*0.5+0.5)*1080,sy=(-V.y*0.5+0.5)*1920;
+ const vis=k>0.001&&V.z<1;el.style.opacity=vis?cl(k*1.4):0;if(!vis)return;
+ const s=Math.max(0.001,back(cl(k)));
+ if(el.classList.contains('badge'))el.style.transform=`translate(${sx}px,${sy+dy}px) scale(${s})`;
+ else el.style.transform=`translate(${sx}px,${sy+dy}px) translate(-50%,-100%) scale(${s})`;
+}
+function placeS(el,sx,sy,k){el.style.opacity=k>0.001?cl(k*1.4):0;if(k<=0.001)return;const sc=Math.max(0.001,back(cl(k)));
+ el.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-100%) scale(${sc})`}
+const win=(t,a,b,fi=0.35,fo=0.25)=>t<a||t>b+fo?0:Math.min(p(t,a,a+fi),1-p(t,b,b+fo))>0?(t<a+fi?p(t,a,a+fi):1-p(t,b,b+fo)):0;
+
+// ---------------- subtítulos por frase ----------------
+const W=WORDS.map(([w,s,e])=>({br:w.endsWith('|'),w:w.replace('|',''),s:s/1000,e:e/1000}));
+const GR=[];let cur=[];W.forEach((x,i)=>{cur.push(i);if(x.br){GR.push(cur);cur=[]}});if(cur.length)GR.push(cur);
+function capRender(t){
+ let gi=-1;for(let i=0;i<GR.length;i++){if(W[GR[i][0]].s<=t+0.03)gi=i}
+ if(gi<0||t>W[W.length-1].e+0.6){$('cap').style.opacity=0;return}
+ const g=GR[gi],g0=W[g[0]].s,k=eo(p(t,g0-0.03,g0+0.18));
+ $('cap').style.opacity=cl(k*1.3);$('cap').style.transform=`translateY(${(1-k)*18}px)`;
+ $('cap').innerHTML=g.map(i=>KEYS.has(W[i].w)?`<b>${W[i].w}</b>`:W[i].w).join(' ');
+}
+
+
+// ---------------- cámara por escena ----------------
+const v3=(x,y,z)=>new THREE.Vector3(x,y,z);
+function shot(t){
+ const s2=S('S2'),s3=S('S3'),s4=S('S4'),s5=S('S5'),s6=S('S6'),s7=S('S7'),s8=S('S8');
+ let pos,look,zx=0;
+ if(t<s2){ // cenital que baja hacia la persona
+  const u=eo(p(t,0,s2));pos=v3(lerp(0.5,1.6,u),lerp(20,6.5,u),lerp(4,6.2,u));look=v3(0,lerp(0,1.2,u),lerp(1.4,0.6,u));
+ }else if(t<s3){ // punto de vista de la laptop: la cámara graba
+  const u=eio(p(t,s2,s2+1.6));pos=v3(lerp(1.6,T.x+0.3,u),lerp(6.5,2.25,u),lerp(6.2,T.z+1.9,u));look=v3(0,lerp(1.2,1.3,u),lerp(0.6,0.2,u));
+  const d=p(t,s2+1.6,s3);pos.z-=d*0.5;pos.y-=d*0.1;
+ }else if(t<s5){ // el teclado gigante (S3 lista, S4 probabilidad)
+  zx=Z2;const u=eo(p(t,s3,s5));pos=v3(Z2+lerp(1.5,-1,u),lerp(15,12,u),lerp(9,7,u));look=v3(Z2,0,lerp(0.6,0,u));
+ }else if(t<s6){ // sonido: alrededor de la persona
+  const u=eo(p(t,s5,s6));const a=lerp(0.9,-0.4,u);pos=v3(Math.sin(a)*4.2,lerp(3.2,2.4,u),Math.cos(a)*4.2);look=v3(0,1.3,0.2);
+ }else if(t<s7){ // vista alta: 5 videos, 1 persona
+  zx=Z2;const u=eo(p(t,s6,s7));pos=v3(Z2+lerp(0,1,u),lerp(22,18,u),lerp(6,8,u));look=v3(Z2,0,0);
+ }else if(t<s8){ // consejo: tapa tu celular
+  const u=eo(p(t,s7,s8));pos=v3(lerp(-2.5,-1.4,u),lerp(3.6,2.6,u),lerp(3.2,2.3,u));look=v3(0,1.25,0.3);
+ }else{ // cierre: la cámara de la laptop vuelve a mirar
+  const u=eo(p(t,s8,DUR));pos=v3(T.x+lerp(2.5,0.8,u),lerp(3.5,2.2,u),T.z+lerp(3,1.6,u));look=v3(T.x,1.2,T.z-0.8);
+ }
+ cam.position.copy(pos);cam.lookAt(look);cam.updateMatrixWorld();sunAt(zx,0);
+}
+
+function render(t){
+ const s2=S('S2'),s3=S('S3'),s4=S('S4'),s5=S('S5'),s6=S('S6'),s7=S('S7'),s8=S('S8');
+ // persona tecleando: el pulgar toca 4 veces por ciclo
+ const tap=(t*3.2)%1,ti=Math.floor(t*3.2)%4;
+ pose(ME,0,0,0,0,0,t);ME.arms.forEach((a,i)=>{a.rotation.x=-1.15;a.rotation.z=(i?-1:1)*-0.32});
+ const typing=t<s7+(s8-s7)*0.5;
+ thumb.position.set([-0.08,0,0.08,0][ti],[0.1,-0.05,-0.15,0][ti],typing?0.1+0.05*Math.abs(Math.sin(tap*Math.PI)):0.16);
+ phone.position.y=1.28+(typing?Math.sin(tap*Math.PI)*0.008:0);
+ // tapa: la cubierta aparece en S2; en S7 la persona gira el celular hacia sí
+ cover.visible=t>s2+(s3-s2)*0.3&&t<s7;
+ const turn=eio(p(t,s7+(s8-s7)*0.35,s7+(s8-s7)*0.5));ME.g.rotation.y=lerp(0,Math.PI*0.9,turn*(t<s8?1:0));
+ cam0.material.color.set(Math.floor(t*2)%2&&t>s2?'#ff3b30':'#7a1c18');
+ cone.material.opacity=0.16*win(t,s2+0.2,s3-0.1);
+ // teclado: se encienden las teclas del PIN
+ keys.forEach(K=>{const i=PIN.indexOf(K.d);let h=0;
+  if(i>=0){const a=s3+0.4+i*0.35;h=win(t,a,s5-0.1,0.2,0.2)}
+  if(t>=s4&&t<s5){const r=Math.floor(t*6+K.d.charCodeAt(0)*7)%5===0?1:0;h=Math.max(h*0.3,r*0.8)}
+  K.base.material=mat(h>0.5?'#ff7a45':'#e8e2d6');K.k.position.y=-0.12*h;});
+ // 5 figuritas iguales (una sola persona) alrededor del teclado en S6
+ fans.forEach((P,i)=>{const a=i/5*Math.PI*2-Math.PI/2,r=3.9;const k=eo(p(t,s6+0.3+i*0.12,s6+0.8+i*0.12));
+  const x=Z2+Math.cos(a)*r,z=Math.sin(a)*r;pose(P,x,z+(1-k)*8,faceTo(Z2-x,-z),0,0,t);P.g.visible=t>s6&&t<s7+0.3;P.g.scale.setScalar(Math.max(0.001,k))});
+ shot(t);
+ // ondas de sonido en S5
+ waves.forEach((w,i)=>{const ph=((t*1.4)+i/3)%1;const on=win(t,s5+0.6,s6-0.1);const wp=new THREE.Vector3();phone.getWorldPosition(wp);
+  w.position.copy(wp);w.lookAt(cam.position);w.scale.setScalar(0.5+ph*2.2);w.material.opacity=on*(1-ph)});
+ // ---- paneles 2D ----
+ const pk=win(t,s3+(s4-s3)*0.35,s4-0.05,0.3,0.2);$('panel').style.opacity=pk;$('panel').style.transform=`translateY(${(1-pk)*30}px)`;
+ CEL.forEach((d,k)=>{const q=p(t,s3+(s4-s3)*0.4+k*0.12,s3+(s4-s3)*0.4+k*0.12+0.2);d.style.opacity=q});
+ const vk=win(t,s3+(s4-s3)*0.72,s4-0.05,0.25,0.2);$('vids').style.opacity=vk;
+ VID.forEach((d,k)=>{const q=back(p(t,s3+(s4-s3)*0.74+k*0.13,s3+(s4-s3)*0.74+k*0.13+0.3));d.style.opacity=cl(q*1.4);d.style.transform=`scale(${Math.max(0.001,q)})`});
+ const bk=win(t,s4+(s5-s4)*0.45,s5-0.05,0.3,0.2);$('big').style.opacity=bk;$('big').style.transform=`scale(${0.8+0.2*back(cl(bk))})`;
+ // ---- etiquetas ----
+ place(L.pin,0,2.3,0.4,win(t,0.6,s2-0.1));
+ place(L.rec,T.x,1.9,T.z,win(t,s2+0.3,s3-0.1));
+ placeS(L.tapada,540,1560,win(t,s2+(s3-s2)*0.35,s3-0.1));
+ placeS(L.cuatro,540,1250,win(t,s3+(s4-s3)*0.9,s4-0.05,0.2,0.2));
+ placeS(L.trampa,540,1560,win(t,s5+0.1,s5+(s6-s5)*0.3));
+ place(L.sonido,0.45,2.25,0.6,win(t,s5+(s6-s5)*0.3,s6-0.1));
+ place(L.vib,-0.2,0.95,0.6,win(t,s5+(s6-s5)*0.55,s6-0.1));
+ placeS(L.silencio,540,1560,win(t,s6+0.2,s6+(s7-s6)*0.48));
+ placeS(L.una,540,1560,win(t,s6+(s7-s6)*0.55,s7-0.1));
+ placeS(L.noprob,540,1560,win(t,s7+0.1,s7+(s8-s7)*0.3));
+ placeS(L.tapa,540,1500,win(t,s7+(s8-s7)*0.4,s7+(s8-s7)*0.68));
+ placeS(L.mute,540,1500,win(t,s7+(s8-s7)*0.7,s8-0.05));
+ placeS(L.camara,540,1560,win(t,s8+(DUR-s8)*0.35,DUR+1));
+ let fl=0;[s3,s5,s6,s7].forEach(c=>{fl=Math.max(fl,1-p(Math.abs(t-c),0,0.25))});$('flash').style.opacity=fl*0.55;
+ renderer.render(scene,cam);
+ capRender(t);
+ $('progf').style.width=(cl(t/DUR)*800)+'px';
+}
+window.render=render;render(0);
+</script></body></html>

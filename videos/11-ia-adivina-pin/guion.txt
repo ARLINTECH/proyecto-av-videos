@@ -1,0 +1,12 @@
+# 11 — ¿Una IA puede adivinar tu PIN viéndote teclear? (~45 s)
+# Fuentes: Xataka 17-dic-2026 ("Un vídeo viral aseguraba que GPT 6.3 Astra adivina tu PIN… tiene trampa");
+# Android Authority (entrevista a John Fish, laboratorio Intelligence): 5 videos con audio, webcam de MacBook,
+# PIN aleatorio de 4 cifras, lista de 10 intentos, Astra acertó 4 de 5; azar ≈ 0,1 %; no hubo prueba en silencio.
+[excited] {S1} ¿Una IA puede adivinar tu PIN…| solo con verte teclear?|
+{S2} Un video viral dice que *sí*.| Taparon la pantalla del celular…| y grabaron a una persona| escribiendo su código.|
+{S3} La IA de OpenAI,| GPT 6.3 Astra,| dio una lista de *diez* intentos…| y acertó en *cuatro* de *cinco* videos.|
+{S4} Adivinarlo por suerte| con diez intentos…| tiene apenas un *0,1* por ciento de probabilidad.|
+{S5} Pero hay *trampa*.| Los videos tenían *sonido*.| Cada toque…| cada vibración…| puede delatar qué número presionas.|
+{S6} Y nadie hizo la prueba en *silencio*.| Solo fueron cinco videos,| de una sola persona.|
+{S7} Así que todavía no está *probado*.| Pero por si acaso…| tapa tu celular al escribir el PIN,| y *quítale* el sonido al teclado.|
+{S8} ¿Tú te atreverías a teclear tu PIN| frente a una *cámara*?|
