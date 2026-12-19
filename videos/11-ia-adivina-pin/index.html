@@ -138,44 +138,84 @@ function plant(x,z,s=1){const gp=new THREE.Group();gp.add(mesh(new THREE.Cylinde
  for(let k=0;k<5;k++){const b=mesh(new THREE.IcosahedronGeometry(0.55+rnd()*0.25,1),pick(['#4f7d4a','#5c8c55','#46703f']),(rnd()-.5)*0.7,0.9+rnd()*0.7,(rnd()-.5)*0.7);gp.add(b)}
  gp.position.set(x,0,z);gp.scale.setScalar(s);scene.add(gp)}
 
+// ---------------- teléfono con manos ----------------
+// pantalla con teclado dibujado (se redibuja cuando cambia la tecla pulsada)
+const SCV=document.createElement('canvas');SCV.width=300;SCV.height=600;const SG=SCV.getContext('2d');
+const SCT=new THREE.CanvasTexture(SCV);SCT.encoding=THREE.sRGBEncoding;
+const KPOS=[];['1','2','3','4','5','6','7','8','9','','0',''].forEach((d,i)=>{if(d)KPOS.push({d,c:i%3,r:Math.floor(i/3)})});
+const kx=c=>(c-1)*0.092,ky=r=>-0.02-r*0.088;           // centro de tecla en coords. del teléfono
+let lastScr='';
+function drawScreen(dots,hot){const key=dots+'|'+hot;if(key===lastScr)return;lastScr=key;
+ const g=SG;const gr=g.createLinearGradient(0,0,0,600);gr.addColorStop(0,'#2b3a55');gr.addColorStop(1,'#151b2a');g.fillStyle=gr;g.fillRect(0,0,300,600);
+ g.fillStyle='#fff';g.font='600 30px Inter,sans-serif';g.textAlign='center';g.fillText('Introduce el código',150,110);
+ for(let i=0;i<4;i++){g.beginPath();g.arc(105+i*30,160,9,0,7);i<dots?g.fill():(g.strokeStyle='#fff',g.lineWidth=3,g.stroke())}
+ KPOS.forEach(k=>{const x=150+(k.c-1)*92,y=300+k.r*88;g.beginPath();g.arc(x,y,36,0,7);g.fillStyle=k.d===hot?'#ff7a45':'#ffffff26';g.fill();
+  g.fillStyle='#fff';g.font='700 38px Inter,sans-serif';g.fillText(k.d,x,y+13)});
+ SCT.needsUpdate=true}
+const SKINC='#d9a47f';
+function makePhone(withHands){
+ const ph=new THREE.Group();
+ ph.add(mesh(new THREE.BoxGeometry(0.34,0.66,0.05),'#1c1d22',0,0,0));
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.6),new THREE.MeshBasicMaterial({map:SCT,toneMapped:false}));scr.position.z=0.026;ph.add(scr);
+ const out={g:ph,thumbs:[]};
+ if(!withHands)return out;
+ const fg=new THREE.CapsuleGeometry(0.026,0.07,4,10);
+ for(const sx of [-1,1]){
+  // palma detrás del teléfono, en el borde
+  const palm=mesh(new THREE.CapsuleGeometry(0.075,0.12,6,12),SKINC,sx*0.15,-0.17,-0.065);palm.scale.set(1,1,0.6);palm.rotation.z=sx*0.35;ph.add(palm);
+  // dedos que envuelven la espalda y asoman por el borde
+  for(let k=0;k<4;k++){const f=mesh(fg,SKINC,sx*0.05,-0.03-k*0.06,-0.05);f.rotation.z=Math.PI/2;ph.add(f);
+   const tip=mesh(new THREE.SphereGeometry(0.027,10,8),SKINC,-sx*0.175,-0.03-k*0.06,-0.005);ph.add(tip);
+   const f2=mesh(fg,SKINC,-sx*0.06,-0.03-k*0.06,-0.045);f2.rotation.z=Math.PI/2;f2.scale.y=0.9;ph.add(f2)}
+  // pulgar: pivote en la base, apunta hacia la pantalla
+  const piv=new THREE.Group();piv.position.set(sx*0.16,-0.34,0.03);ph.add(piv);
+  const th=mesh(new THREE.CapsuleGeometry(0.032,0.2,4,10),SKINC,0,0.12,0);piv.add(th);
+  const nail=mesh(new THREE.SphereGeometry(0.021,8,6),'#f0c7a8',0,0.225,0.02);nail.scale.set(1,1.2,0.4);piv.add(nail);
+  out.thumbs.push({piv,sx});
+ }
+ const cover=mesh(new THREE.BoxGeometry(0.36,0.68,0.02),'#2a2a30',0,0,0.04);ph.add(cover);out.cover=cover;
+ const sh=new THREE.Group();const sp=mesh(new THREE.CapsuleGeometry(0.1,0.12,6,12),SKINC,0,0,0);sp.scale.set(1.25,1,0.45);sh.add(sp);
+ for(let k=0;k<4;k++){const f=mesh(new THREE.CapsuleGeometry(0.028,0.12,4,8),SKINC,-0.09+k*0.06,0.17,0.01);f.rotation.x=0.5;sh.add(f)}
+ sh.rotation.x=0.6;sh.visible=false;ph.add(sh);out.shield=sh;
+ return out;
+}
+// mueve un pulgar para que su punta toque (x,y) en la pantalla; lift = cuánto se levanta
+function aimThumb(T,x,y,lift){const bx=T.piv.position.x,by=T.piv.position.y;const dx=x-bx,dy=y-by;const d=Math.hypot(dx,dy);
+ T.piv.rotation.z=Math.atan2(-dx,dy);T.piv.scale.y=cl(d/0.24,0.75,1.2);T.piv.position.z=0.035+lift*0.05;T.piv.rotation.x=-lift*0.35}
+
 // ---------------- Z1: la grabación ----------------
-// persona de pie con el celular en las manos, mesa con laptop que la graba
-const ME=person({shirt:'#ff7a45',pants:'#2f3447',skin:'#d9a47f',hair:'#2b2320',scale:1});
-ME.g.position.set(0,0,0);
-ME.arms.forEach((a,i)=>{a.rotation.x=-1.15;a.rotation.z=(i?-1:1)*-0.32});
-const phone=new THREE.Group();phone.position.set(0,1.28,0.42);phone.rotation.x=-0.55;phone.scale.setScalar(0.62);ME.body.add(phone);
-phone.add(mesh(box(0.34,0.66,0.05),'#1c1d22',0,0,0));
-const scr=new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.6),new THREE.MeshBasicMaterial({color:'#6fc3ff'}));scr.position.z=0.027;phone.add(scr);
-const cover=mesh(box(0.4,0.72,0.03),'#2a2a30',0,0,0.06);phone.add(cover);
-const thumb=mesh(new THREE.SphereGeometry(0.06,10,8),'#d9a47f',0,0,0.1);phone.add(thumb);
-// mesa y laptop
+const ME=person({shirt:'#ff7a45',pants:'#2f3447',skin:SKINC,hair:'#2b2320',scale:1});
+ME.arms.forEach(a=>{a.children[1].visible=false});
+const PH=makePhone(true);const phone=PH.g;phone.position.set(0,1.22,0.4);phone.rotation.x=-0.5;phone.scale.setScalar(0.55);ME.body.add(phone);
 const T={x:0,z:2.6};
 scene.add(mesh(box(2.2,0.9,1.2),'#9b7a5a',T.x,0.45,T.z));scene.add(mesh(box(2.3,0.08,1.3),'#7a5a3e',T.x,0.94,T.z));
 const lap=new THREE.Group();lap.position.set(T.x,0.98,T.z);lap.rotation.y=Math.PI;scene.add(lap);
 lap.add(mesh(box(1.1,0.05,0.75),'#b8bcc4',0,0.025,0));
 const lid=new THREE.Group();lid.position.set(0,0.05,-0.36);lid.rotation.x=-0.25;lap.add(lid);
 lid.add(mesh(box(1.1,0.72,0.04),'#b8bcc4',0,0.36,0));
-const cam0=new THREE.Mesh(new THREE.SphereGeometry(0.035,12,10),new THREE.MeshBasicMaterial({color:'#ff3b30'}));cam0.position.set(0,0.68,-0.03);lid.add(cam0);
-// cono de visión de la cámara
-const cone=new THREE.Mesh(new THREE.ConeGeometry(0.9,2.4,32,1,true),new THREE.MeshBasicMaterial({color:'#ff7a45',transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
-cone.rotation.x=Math.PI/2;cone.position.set(T.x,1.55,T.z-1.25);scene.add(cone);
-// ondas de sonido
-const waves=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.TorusGeometry(0.4,0.04,8,48),new THREE.MeshBasicMaterial({color:'#ffd36b',transparent:true,opacity:0,depthWrite:false}));scene.add(m);return m});
-plant(-3,-2,1.2);plant(3.2,-1.5,1.1);
+const lidScr=new THREE.Mesh(new THREE.PlaneGeometry(1.0,0.62),new THREE.MeshBasicMaterial({color:'#1b2233'}));lidScr.position.set(0,0.37,0.022);lid.add(lidScr);
+const cam0=new THREE.Mesh(new THREE.SphereGeometry(0.03,12,10),new THREE.MeshBasicMaterial({color:'#ff3b30'}));cam0.position.set(0,0.69,0.025);lid.add(cam0);
+const waves=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.TorusGeometry(0.4,0.03,8,48),new THREE.MeshBasicMaterial({color:'#ffd36b',transparent:true,opacity:0,depthWrite:false}));scene.add(m);return m});
+plant(-3,-2,1.2);plant(3.2,-1.5,1.1);plant(-2.6,3.6,1);
 scene.add(mesh(box(10,3,0.3),'#d8cfc0',0,1.5,-3.6));
+scene.add(mesh(box(1.6,1.0,0.05),'#5f7896',-2.2,1.9,-3.44,false));
 // ---------------- Z2: el teclado gigante ----------------
 const Z2=30;
-const keys=[];const KL=['1','2','3','4','5','6','7','8','9','','0',''];
+const keys=[];
 function keyTex(d){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#f4f1e8';g.fillRect(0,0,128,128);
  g.fillStyle='#262833';g.font='900 84px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(d,64,70);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
-KL.forEach((d,i)=>{if(!d)return;const r=Math.floor(i/3),c=i%3;const x=Z2+(c-1)*1.7,z=(r-1.5)*1.7;
+KPOS.forEach(K=>{const x=Z2+(K.c-1)*1.7,z=(K.r-1.5)*1.7;
  const k=new THREE.Group();k.position.set(x,0,z);scene.add(k);
  const base=mesh(new THREE.CylinderGeometry(0.72,0.78,0.35,32),'#e8e2d6',0,0.175,0);k.add(base);
- const top=new THREE.Mesh(new THREE.CircleGeometry(0.7,32),new THREE.MeshStandardMaterial({map:keyTex(d),roughness:0.8}));top.rotation.x=-Math.PI/2;top.position.y=0.352;k.add(top);
- keys.push({k,base,d});});
+ const top=new THREE.Mesh(new THREE.CircleGeometry(0.7,32),new THREE.MeshStandardMaterial({map:keyTex(K.d),roughness:0.8}));top.rotation.x=-Math.PI/2;top.position.y=0.352;k.add(top);
+ keys.push({k,base,d:K.d});});
 const PIN=['7','2','9','4'];
-// figuritas alrededor del teclado (los "5 videos de una sola persona")
-const fans=[0,1,2,3,4].map(i=>{const P=person({shirt:'#ff7a45',pants:'#2f3447',skin:'#d9a47f',hair:'#2b2320'});return P});
+// ---------------- Z3: los 5 videos, una sola persona ----------------
+const Z3=60;
+const clones=[0,1,2,3,4].map(i=>{const P=person({shirt:'#ff7a45',pants:'#2f3447',skin:SKINC,hair:'#2b2320',scale:1});P.arms.forEach(a=>{a.children[1].visible=false});
+ const q=makePhone(true);q.g.position.set(0,1.22,0.4);q.g.rotation.x=-0.5;q.g.scale.setScalar(0.55);P.body.add(q.g);P.phone=q;
+ for(const [w,h,x,y] of [[1.5,0.06,0,2.4],[1.5,0.06,0,0.02],[0.06,2.4,-0.75,1.2],[0.06,2.4,0.75,1.2]])P.g.add(mesh(box(w,h,0.06),'#ff7a45',x,y,-0.5,false));
+ return P});
 // ---------------- etiquetas 2D ancladas al mundo ----------------
 const LB=$('labels');
 function mk(cls,txt){const d=document.createElement('div');d.className=cls;d.innerHTML=txt;LB.appendChild(d);return d}
@@ -194,7 +234,6 @@ const L={
  mute:mk('pill or','Teclado sin sonido 🔇'),
  camara:mk('pill or','¿Frente a una cámara?'),
 };
-// lista de 10 intentos y 5 videos
 const CODES=['3194','7294','0712','5521','7291','9024','1847','7249','6603','2290'];
 const CEL=CODES.map((c,i)=>{const d=document.createElement('div');d.className='c'+(c==='7294'?' ok':'');d.innerHTML=`<i>${i+1}.</i>${c}`;$('codes').appendChild(d);return d});
 const VID=['✓','✓','✗','✓','✓'].map(s=>{const d=document.createElement('div');d.className='v '+(s==='✓'?'ok':'no');d.textContent=s;$('vids').appendChild(d);return d});
@@ -222,55 +261,72 @@ function capRender(t){
 }
 
 
-// ---------------- cámara por escena ----------------
+// ---------------- cámara por escena (movimientos suaves y continuos) ----------------
 const v3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const PW=new THREE.Vector3();
+const sm=x=>x*x*(3-2*x);
+function orbit(c,r,a,y){return v3(c.x+Math.sin(a)*r,y,c.z+Math.cos(a)*r)}
 function shot(t){
  const s2=S('S2'),s3=S('S3'),s4=S('S4'),s5=S('S5'),s6=S('S6'),s7=S('S7'),s8=S('S8');
+ ME.g.updateMatrixWorld(true);phone.getWorldPosition(PW);
  let pos,look,zx=0;
- if(t<s2){ // cenital que baja hacia la persona
-  const u=eo(p(t,0,s2));pos=v3(lerp(0.5,1.6,u),lerp(20,6.5,u),lerp(4,6.2,u));look=v3(0,lerp(0,1.2,u),lerp(1.4,0.6,u));
- }else if(t<s3){ // punto de vista de la laptop: la cámara graba
-  const u=eio(p(t,s2,s2+1.6));pos=v3(lerp(1.6,T.x+0.3,u),lerp(6.5,2.25,u),lerp(6.2,T.z+1.9,u));look=v3(0,lerp(1.2,1.3,u),lerp(0.6,0.2,u));
-  const d=p(t,s2+1.6,s3);pos.z-=d*0.5;pos.y-=d*0.1;
- }else if(t<s5){ // el teclado gigante (S3 lista, S4 probabilidad)
-  zx=Z2;const u=eo(p(t,s3,s5));pos=v3(Z2+lerp(1.5,-1,u),lerp(15,12,u),lerp(9,7,u));look=v3(Z2,0,lerp(0.6,0,u));
- }else if(t<s6){ // sonido: alrededor de la persona
-  const u=eo(p(t,s5,s6));const a=lerp(0.9,-0.4,u);pos=v3(Math.sin(a)*4.2,lerp(3.2,2.4,u),Math.cos(a)*4.2);look=v3(0,1.3,0.2);
- }else if(t<s7){ // vista alta: 5 videos, 1 persona
-  zx=Z2;const u=eo(p(t,s6,s7));pos=v3(Z2+lerp(0,1,u),lerp(22,18,u),lerp(6,8,u));look=v3(Z2,0,0);
- }else if(t<s8){ // consejo: tapa tu celular
-  const u=eo(p(t,s7,s8));pos=v3(lerp(-2.5,-1.4,u),lerp(3.6,2.6,u),lerp(3.2,2.3,u));look=v3(0,1.25,0.3);
- }else{ // cierre: la cámara de la laptop vuelve a mirar
-  const u=eo(p(t,s8,DUR));pos=v3(T.x+lerp(2.5,0.8,u),lerp(3.5,2.2,u),T.z+lerp(3,1.6,u));look=v3(T.x,1.2,T.z-0.8);
+ if(t<s2){ // primer plano de las manos tecleando, la cámara gira despacio
+  const u=sm(p(t,0,s2));pos=orbit(PW,lerp(0.85,0.68,u),lerp(0.55,-0.25,u),PW.y+lerp(0.3,0.18,u));look=PW.clone();
+ }else if(t<s3){ // se aleja y descubre la laptop que graba (detrás del hombro de la laptop)
+  const u=sm(p(t,s2,s3));const a=orbit(PW,0.68,-0.25,PW.y+0.18),b=v3(T.x+1.2,1.75,T.z+1.4);
+  pos=a.lerp(b,u);look=PW.clone().lerp(v3(0,1.15,0.3),u);
+ }else if(t<s5){ // teclado gigante, cámara baja que avanza y gira
+  zx=Z2;const u=sm(p(t,s3,s5));const c=v3(Z2,0,0);
+  pos=orbit(c,lerp(10.5,8.5,u),lerp(-0.6,0.5,u),lerp(4.5,7,u));look=v3(Z2,0,0.3);
+ }else if(t<s6){ // vuelta a la persona: órbita a la altura de los ojos hasta las manos
+  const u=sm(p(t,s5,s6));pos=orbit(PW,lerp(2.6,0.75,u),lerp(1.3,0.2,u),lerp(1.7,PW.y+0.2,u));look=v3(0,lerp(1.25,PW.y,u),lerp(0,PW.z,u));
+ }else if(t<s7){ // travelling lateral por los 5 "videos"
+  zx=Z3;const u=sm(p(t,s6,s7));pos=v3(Z3+lerp(-5,3.5,u),lerp(1.9,1.6,u),lerp(6.5,5.2,u));look=v3(Z3+lerp(-3,2.5,u),1.2,0);
+ }else if(t<s8){ // sobre el hombro: ves la mano que tapa la pantalla
+  const u=sm(p(t,s7,s8));const c=PW.clone();pos=orbit(c,lerp(1.0,0.8,u),lerp(0.75,0.35,u),c.y+lerp(0.4,0.3,u));
+  // la persona está girada (mira hacia -z) en esta escena
+  look=c.clone();
+ }else{ // desde la persona hacia la cámara de la laptop, acercándose al punto rojo
+  const u=sm(p(t,s8,DUR));const camW=new THREE.Vector3();cam0.getWorldPosition(camW);
+  pos=v3(lerp(0.9,0.05,u),lerp(1.7,camW.y+0.02,u),lerp(0.9,camW.z-0.55,u));look=camW;
  }
  cam.position.copy(pos);cam.lookAt(look);cam.updateMatrixWorld();sunAt(zx,0);
 }
 
+function handsAt(P,Q,t,typing,covered,seed0){
+ const rate=2.6,ph=t*rate+seed0,ti=Math.floor(ph)%4,f=ph%1;const k=KPOS.find(x=>x.d===PIN[ti]);
+ const lift=typing?1-Math.sin(Math.min(1,f*1.6)*Math.PI):1;
+ const useL=typing&&k.c===0;
+ aimThumb(Q.thumbs[1],typing&&!useL?kx(k.c):0.08,typing&&!useL?ky(k.r):-0.14,typing&&!useL?lift:0.3);
+ aimThumb(Q.thumbs[0],useL?kx(k.c):-0.08,useL?ky(k.r):-0.14,useL?lift:0.3);
+ if(Q.cover)Q.cover.visible=covered;
+ return {dots:typing?ti+(f>0.35?1:0):0,hot:typing&&f>0.2&&f<0.6?k.d:''};
+}
+
 function render(t){
  const s2=S('S2'),s3=S('S3'),s4=S('S4'),s5=S('S5'),s6=S('S6'),s7=S('S7'),s8=S('S8');
- // persona tecleando: el pulgar toca 4 veces por ciclo
- const tap=(t*3.2)%1,ti=Math.floor(t*3.2)%4;
- pose(ME,0,0,0,0,0,t);ME.arms.forEach((a,i)=>{a.rotation.x=-1.15;a.rotation.z=(i?-1:1)*-0.32});
- const typing=t<s7+(s8-s7)*0.5;
- thumb.position.set([-0.08,0,0.08,0][ti],[0.1,-0.05,-0.15,0][ti],typing?0.1+0.05*Math.abs(Math.sin(tap*Math.PI)):0.16);
- phone.position.y=1.28+(typing?Math.sin(tap*Math.PI)*0.008:0);
- // tapa: la cubierta aparece en S2; en S7 la persona gira el celular hacia sí
- cover.visible=t>s2+(s3-s2)*0.3&&t<s7;
- const turn=eio(p(t,s7+(s8-s7)*0.35,s7+(s8-s7)*0.5));ME.g.rotation.y=lerp(0,Math.PI*0.9,turn*(t<s8?1:0));
+ pose(ME,0,0,0,0,0,t);ME.arms.forEach((a,i)=>{a.rotation.x=-1.2;a.rotation.z=(i?-1:1)*-0.36});
+ const coverOn=t>s2+(s3-s2)*0.3&&t<s7;
+ // la tapa baja sobre la pantalla
+ PH.cover.position.y=lerp(0.75,0,eio(p(t,s2+(s3-s2)*0.3,s2+(s3-s2)*0.45)));
+ const typing=t<s7+(s8-s7)*0.55;
+ const st=handsAt(ME,PH,t,typing,coverOn,0);
+ if(t>=s7&&t<s8){ // la persona se da la vuelta y protege el teléfono con la otra mano
+  ME.g.rotation.y=0;
+  const c=eio(p(t,s7+(s8-s7)*0.3,s7+(s8-s7)*0.45));PH.shield.visible=c>0;PH.shield.position.set(0.02,lerp(0.7,0.12,c),0.16);
+ }else{ME.g.rotation.y=0;PH.shield.visible=false}
+ drawScreen(st.dots%5,st.hot);
+ phone.position.y=1.22+Math.sin(t*1.3)*0.006;
  cam0.material.color.set(Math.floor(t*2)%2&&t>s2?'#ff3b30':'#7a1c18');
- cone.material.opacity=0.16*win(t,s2+0.2,s3-0.1);
- // teclado: se encienden las teclas del PIN
+ // clones
+ clones.forEach((P,i)=>{pose(P,Z3+(i-2)*1.9,0,0,0,0,t+i);P.arms.forEach((a,j)=>{a.rotation.x=-1.2;a.rotation.z=(j?-1:1)*-0.36});handsAt(P,P.phone,t,true,true,i*0.7);P.g.visible=t>s6-0.5&&t<s7+0.5});
+ // teclado gigante
  keys.forEach(K=>{const i=PIN.indexOf(K.d);let h=0;
   if(i>=0){const a=s3+0.4+i*0.35;h=win(t,a,s5-0.1,0.2,0.2)}
   if(t>=s4&&t<s5){const r=Math.floor(t*6+K.d.charCodeAt(0)*7)%5===0?1:0;h=Math.max(h*0.3,r*0.8)}
   K.base.material=mat(h>0.5?'#ff7a45':'#e8e2d6');K.k.position.y=-0.12*h;});
- // 5 figuritas iguales (una sola persona) alrededor del teclado en S6
- fans.forEach((P,i)=>{const a=i/5*Math.PI*2-Math.PI/2,r=3.9;const k=eo(p(t,s6+0.3+i*0.12,s6+0.8+i*0.12));
-  const x=Z2+Math.cos(a)*r,z=Math.sin(a)*r;pose(P,x,z+(1-k)*8,faceTo(Z2-x,-z),0,0,t);P.g.visible=t>s6&&t<s7+0.3;P.g.scale.setScalar(Math.max(0.001,k))});
  shot(t);
- // ondas de sonido en S5
- waves.forEach((w,i)=>{const ph=((t*1.4)+i/3)%1;const on=win(t,s5+0.6,s6-0.1);const wp=new THREE.Vector3();phone.getWorldPosition(wp);
-  w.position.copy(wp);w.lookAt(cam.position);w.scale.setScalar(0.5+ph*2.2);w.material.opacity=on*(1-ph)});
+ waves.forEach((w,i)=>{const ph=((t*1.4)+i/3)%1;const on=win(t,s5+0.4,s6-0.1);w.position.copy(PW);w.lookAt(cam.position);w.scale.setScalar(0.15+ph*0.9);w.material.opacity=on*(1-ph)});
  // ---- paneles 2D ----
  const pk=win(t,s3+(s4-s3)*0.35,s4-0.05,0.3,0.2);$('panel').style.opacity=pk;$('panel').style.transform=`translateY(${(1-pk)*30}px)`;
  CEL.forEach((d,k)=>{const q=p(t,s3+(s4-s3)*0.4+k*0.12,s3+(s4-s3)*0.4+k*0.12+0.2);d.style.opacity=q});
@@ -278,20 +334,21 @@ function render(t){
  VID.forEach((d,k)=>{const q=back(p(t,s3+(s4-s3)*0.74+k*0.13,s3+(s4-s3)*0.74+k*0.13+0.3));d.style.opacity=cl(q*1.4);d.style.transform=`scale(${Math.max(0.001,q)})`});
  const bk=win(t,s4+(s5-s4)*0.45,s5-0.05,0.3,0.2);$('big').style.opacity=bk;$('big').style.transform=`scale(${0.8+0.2*back(cl(bk))})`;
  // ---- etiquetas ----
- place(L.pin,0,2.3,0.4,win(t,0.6,s2-0.1));
- place(L.rec,T.x,1.9,T.z,win(t,s2+0.3,s3-0.1));
+ placeS(L.pin,540,1560,win(t,0.6,s2-0.1));
+ const camW=new THREE.Vector3();cam0.getWorldPosition(camW);
+ place(L.rec,camW.x,camW.y+0.12,camW.z,win(t,s2+(s3-s2)*0.5,s3-0.1));
  placeS(L.tapada,540,1560,win(t,s2+(s3-s2)*0.35,s3-0.1));
  placeS(L.cuatro,540,1250,win(t,s3+(s4-s3)*0.9,s4-0.05,0.2,0.2));
  placeS(L.trampa,540,1560,win(t,s5+0.1,s5+(s6-s5)*0.3));
- place(L.sonido,0.45,2.25,0.6,win(t,s5+(s6-s5)*0.3,s6-0.1));
- place(L.vib,-0.2,0.95,0.6,win(t,s5+(s6-s5)*0.55,s6-0.1));
+ placeS(L.sonido,330,1420,win(t,s5+(s6-s5)*0.3,s6-0.1));
+ placeS(L.vib,750,1420,win(t,s5+(s6-s5)*0.55,s6-0.1));
  placeS(L.silencio,540,1560,win(t,s6+0.2,s6+(s7-s6)*0.48));
  placeS(L.una,540,1560,win(t,s6+(s7-s6)*0.55,s7-0.1));
  placeS(L.noprob,540,1560,win(t,s7+0.1,s7+(s8-s7)*0.3));
  placeS(L.tapa,540,1500,win(t,s7+(s8-s7)*0.4,s7+(s8-s7)*0.68));
  placeS(L.mute,540,1500,win(t,s7+(s8-s7)*0.7,s8-0.05));
  placeS(L.camara,540,1560,win(t,s8+(DUR-s8)*0.35,DUR+1));
- let fl=0;[s3,s5,s6,s7].forEach(c=>{fl=Math.max(fl,1-p(Math.abs(t-c),0,0.25))});$('flash').style.opacity=fl*0.55;
+ let fl=0;[s3,s5,s6,s7].forEach(c=>{fl=Math.max(fl,1-p(Math.abs(t-c),0,0.2))});$('flash').style.opacity=fl*0.35;
  renderer.render(scene,cam);
  capRender(t);
  $('progf').style.width=(cl(t/DUR)*800)+'px';
