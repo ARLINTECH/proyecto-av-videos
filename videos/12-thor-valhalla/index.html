@@ -61,6 +61,8 @@ const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)
 // fracción dentro de una escena: F('S4',0.5) = mitad de la escena S4
 const NEXT={S1:'S2',S2:'S3',S3:'S4',S4:'S5',S5:'S6',S6:'S7',S7:'S8'};
 const F=(k,f)=>{const a=S(k),b=NEXT[k]?S(NEXT[k]):DUR;return a+(b-a)*f};
+// inicio (s) de la primera palabra que contiene txt a partir de la escena k; si no está, usa la fracción f
+const WT=(txt,k,f)=>{const a=S(k);for(const w of (window.WORDS||[]))if(w[1]/1000>=a-0.05&&w[0].includes(txt))return w[1]/1000;return F(k,f)};
 
 // ---------------- motor ----------------
 const renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,preserveDrawingBuffer:true});
@@ -442,25 +444,26 @@ function render(t){
  bolts4.forEach((b,i)=>{const tt=F('S6',0.82+i*0.06);const on=t>tt&&t<tt+0.12;b.visible=on;if(on)flash=Math.max(flash,0.5)});
  // ---- Z5 ----
  for(let i=0;i<seaPos.count;i++){const x=seaBase[i*3],y=seaBase[i*3+1];seaPos.setZ(i,Math.sin(x*0.25+t*0.9)*0.18+Math.cos(y*0.3+t*0.7)*0.15)}seaPos.needsUpdate=true;sea.geometry.computeVertexNormals();
- const rise=eo(p(t,s7-0.4,F('S7',0.35))),die=eio(p(t,F('S7',0.58),F('S7',0.7)));
+ const tz=WT('serpiente','S7',0.55),tT=WT('Thor','S7',0.45);
+ const rise=eo(p(t,s7-0.4,F('S7',0.35))),die=eio(p(t,tz+0.25,tz+0.9));
  SER.position.y=lerp(-12,0,rise)-die*8;SER.rotation.z=die*0.25;headS.rotation.x=Math.sin(t*1.3)*0.08+die*0.6;jaw.rotation.x=0.25+Math.sin(t*2)*0.1;
  headS.getWorldPosition(tmp);eyeG.position.set(tmp.x,tmp.y+0.3,tmp.z+1.3);eyeG.material.opacity=0.7*(1-die);
- const zap=t>F('S7',0.55)&&t<F('S7',0.6);bolt5.visible=zap;if(zap)flash=Math.max(flash,0.4);
+ const zap=t>tz&&t<tz+0.35;bolt5.visible=zap;if(zap)flash=Math.max(flash,0.4);
  // Thor: levanta el martillo, golpea, camina 9 pasos y cae
- const walkS=F('S7',0.7),walkE=F('S7',0.88),k9=p(t,walkS,walkE);
- const fallT=eio(p(t,walkE,F('S7',0.98)));
+ const walkS=WT('nueve','S7',0.7)-0.35,walkE=WT('cae','S7',0.88)-0.15,k9=p(t,walkS,walkE);
+ const fallT=eio(p(t,walkE,walkE+0.9));
  THOR5.g.position.set(Z5+3,0.5,3.6-k9*2.6);THOR5.g.rotation.y=Math.PI*0.95;idle(THOR5,t);
- if(t<walkS){THOR5.arms[1].rotation.x=lerp(-0.2,-2.9,eio(p(t,F('S7',0.4),F('S7',0.55))))-(t>F('S7',0.55)?eio(p(t,F('S7',0.55),F('S7',0.62)))*-1.6:0);THOR5.legs.forEach(l=>l.rotation.x=0)}
+ if(t<walkS){THOR5.arms[1].rotation.x=lerp(-0.2,-2.9,eio(p(t,tT-0.3,tz)))-(t>tz?eio(p(t,tz,tz+0.3))*-1.6:0);THOR5.legs.forEach(l=>l.rotation.x=0)}
  else{THOR5.arms[1].rotation.x=-0.2;walk(THOR5,k9*9*Math.PI*2/5/2,1-fallT);}
  THOR5.body.rotation.x=fallT*0.4;THOR5.g.rotation.x=0;
  if(fallT>0){THOR5.legs[0].rotation.x=lerp(0,-1.4,fallT);THOR5.legs[1].rotation.x=lerp(0,0.3,fallT);THOR5.body.position.y=-0.4*fallT;THOR5.head.rotation.x=0.5*fallT}
- const pk=p(t,F('S7',0.6),F('S7',0.75));
+ const pk=p(t,tz+0.4,walkS+0.5);
  poison.forEach((g,i)=>{const ph=(t*0.25+i/14)%1;g.position.set(Z5+3+(hash(i)-0.5)*5,0.6+ph*2.5,3.6-k9*2.6+(hash(i+7)-0.5)*4);g.material.opacity=pk*(1-ph)*0.35*(t<s8?1:0)});
  shot(t);partsAt(ZC.x,ZC.z,t,ZC.pc);
  // ---- números grandes ----
- bigShow($('b540'),win(t,F('S4',0.58),F('S4',0.74),0.3,0.25));
- bigShow($('b800'),win(t,F('S4',0.8),s5-0.15,0.3,0.25));
- bigShow($('bsal'),win(t,F('S6',0.62),s7-0.15,0.3,0.25));
+ bigShow($('b540'),win(t,WT('540','S4',0.58)-0.1,WT('800','S4',0.8)-0.45,0.3,0.25));
+ bigShow($('b800'),win(t,WT('800','S4',0.8)-0.1,s5-0.15,0.3,0.25));
+ bigShow($('bsal'),win(t,WT('540','S6',0.62)-0.1,s7-0.15,0.3,0.25));
  const n9=Math.min(9,Math.floor(k9*9)+1);$('b9').innerHTML=n9+'<small>'+(n9===1?'paso':'pasos')+'</small>';bigShow($('b9'),win(t,walkS,walkE+0.3,0.2,0.3));
  // ---- etiquetas ----
  VAL.g.getWorldPosition(tmp);place(L.val,tmp.x,tmp.y+2.6,tmp.z,win(t,F('S2',0.35),F('S2',0.95)));
@@ -468,7 +471,7 @@ function render(t){
  placeS(L.freya,750,1500,win(t,F('S3',0.6),s4-0.2));
  placeS(L.edda,540,1640,win(t,F('S4',0.05),F('S4',0.45)));
  placeS(L.thor,540,1600,win(t,s6+0.1,F('S6',0.45)));
- headS.getWorldPosition(tmp);place(L.serp,tmp.x,tmp.y+2.2,tmp.z,win(t,F('S7',0.4),F('S7',0.56)));
+ headS.getWorldPosition(tmp);place(L.serp,tmp.x,tmp.y+2.2,tmp.z,win(t,tT-0.2,tz+0.2));
  // destellos de corte entre escenas
  [s2,s3,s4,s5,s6,s7,s8].forEach(c=>{flash=Math.max(flash,0.35*(1-p(Math.abs(t-c),0,0.22)))});
  $('flash').style.opacity=flash;
