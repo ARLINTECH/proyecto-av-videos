@@ -1,0 +1,13 @@
+# 12 — Thor y el Valhalla: a dónde iban los vikingos al morir (~50 s) · estilo cine 3D
+# Fuentes: Edda poética, Grímnismál 8-9 (techo de escudos, salón de Odín), 14 (Freyja elige a la mitad de los caídos),
+# 23 (540 puertas, 800 einherjar por cada una), 24 (Bilskirnir, el salón de Thor, 540 salas);
+# Vafþrúðnismál 41 (pelean cada día y luego se sientan a beber); Gylfaginning 51 (Ragnarök: Thor mata a
+# Jörmungandr, da nueve pasos y cae muerto por el veneno).
+[excited] {S1} Si un vikingo moría en batalla…| no iba al cielo.| Iba al *Valhalla*.|
+{S2} Unas guerreras divinas,| las *valquirias*,| bajaban al campo de batalla…| y elegían a los caídos.|
+{S3} Pero solo a la *mitad*.| La otra mitad…| se la llevaba la diosa *Freyja*.|
+{S4} El Valhalla era el salón de *Odín*.| Su techo…| hecho de *escudos*.| Tenía *540* puertas…| y por cada una salían *800* guerreros a la vez.|
+{S5} Allí peleaban todo el día…| y en la noche,| sus heridas sanaban…| y se sentaban a *festejar*.|
+{S6} ¿Y *Thor*?| El hijo de Odín| ni siquiera vivía ahí.| Tenía su propio palacio…| con *540* salas.|
+{S7} Todo era un entrenamiento| para el fin del mundo:| el *Ragnarök*.| Allí Thor mata a la serpiente gigante…| da *nueve* pasos…| y cae envenenado.|
+{S8} Si pudieras elegir…| ¿irías al *Valhalla*…| o con *Freyja*?|
