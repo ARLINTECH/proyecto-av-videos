@@ -1,0 +1,11 @@
+# 16 — iPhone Duo por dentro: cómo se dobla y por qué algunos se quiebran (~55 s) · estilo CGI motion
+# Fuentes (consultadas 2026-12-23): Macworld (1.999 USD, 5,2 mm abierto, salió el 23-oct-2026, Apple: pocas unidades; 999 USD la pantalla sin AppleCare+);
+# iFixit "iPhone Duo Teardown" (más de diez capas, bisagra como correa de reloj, engranajes y resortes, posible punto de estrés en la barra central, 5/10 provisional).
+[excited] {S1} Este iPhone cuesta *dos mil* dólares…| y a algunos se les *quiebra* la pantalla.|
+{S2} Es el iPhone *Duo*,| el primero que se dobla.| Abierto mide apenas *5* milímetros de grosor.|
+{S3} ¿Cómo se dobla una pantalla?| No es un vidrio normal.| Son más de *diez* capas ultrafinas…| pegadas entre sí.|
+{S4} Y debajo hay una *bisagra*.| Se mueve como la correa de un reloj:| piezas de metal que giran juntas,| con *engranajes* y resortes.|
+{S5} Pero los técnicos de iFixit lo abrieron…| y vieron un posible punto *débil*.| Justo donde la pantalla doblada| toca la barra del *centro*.|
+{S6} Apple dice que son *pocos* casos.| Pero cambiar esa pantalla sin seguro…| cuesta *999* dólares.|
+{S7} Y el dato *curioso*:| aun así, es el plegable más fácil de reparar| que ha probado iFixit.| Sacó un *5* de diez.|
+{S8} ¿Tú lo *comprarías*?|

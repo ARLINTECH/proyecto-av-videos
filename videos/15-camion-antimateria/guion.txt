@@ -1,0 +1,14 @@
+# 15 — El camión que llevó antimateria (~55 s) · estilo CGI motion
+# Fuentes (consultadas 2026-12-23): ERC / CERN (24-mar-2026: 92 antiprotones, trampa de 850 kg, imán bajo 8,2 K = −265 °C); Physics World; Smithsonian (10 historias de 2026).
+# Costo (más de mil billones de dólares por gramo), explosión de un gramo y plátanos (un positrón cada ~75 min): Science in School (EIROforum/CERN).
+# 92 antiprotones aniquilados ≈ 3·10⁻⁸ J (cálculo propio): no calientan una gota de agua.
+[excited] {S1} Este camión llevaba| lo más *caro* del mundo…| y no podía tocar *nada*.|
+{S2} Es *antimateria*.| Si toca cualquier cosa normal…| las dos *desaparecen*,| y se vuelven pura energía.|
+{S3} En marzo, en Suiza,| el CERN la movió en camión| por *primera* vez en la historia.|
+{S4} ¿Y cuánta llevaba?| Solo *92* antiprotones.| Mucho más pequeños que un átomo.|
+{S5} Para moverlos,| usaron una trampa de *850* kilos…| con un imán superfrío,| a unos *265* grados bajo cero.|
+{S6} Adentro no hay ni aire.| Las partículas *flotan*…| sin tocar las paredes.|
+{S7} Ahora, lo *loco*.| Fabricar un solo gramo| costaría más de *mil* billones de dólares.| Y ese gramo…| explotaría como una bomba *nuclear*.|
+{S8} Pero tranquilo:| con *92* partículas| no calientas ni una gota de agua.|
+{S9} Y el dato curioso:| los *plátanos* también sueltan antimateria.| Una partícula…| cada *75* minutos.|
+{S10} ¿Te comerías uno *ahora*?|

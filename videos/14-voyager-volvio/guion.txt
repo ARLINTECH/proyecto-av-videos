@@ -1,0 +1,14 @@
+# 14 — Voyager 1 dejó de hablar y volvió (~55 s) · estilo CGI motion
+# Fuentes (consultadas 2026-12-23): NASA Science Voyager blog 10-dic y 22-dic-2026 (sin datos desde 14-nov; reinicio del subsistema de datos;
+# registros de 1981; datos científicos recibidos 19-dic; 25.900 millones de km, ~1 día luz); NASA 19-nov-2026 (un día luz, 18-nov).
+# Memoria ~68 KB: IFLScience citando a NASA. Disco de oro con saludos en 55 idiomas: NASA.
+[excited] {S1} La nave más lejana de la humanidad| dejó de *hablar*…| y acaba de volver.|
+{S2} Se llama *Voyager 1*.| Despegó en *1977*…| y no ha parado de viajar.|
+{S3} Está tan lejos,| que su señal tarda *un día* entero en llegar.| ¡Y viaja a la velocidad de la luz!|
+{S4} En noviembre, de pronto,| dejó de enviar *datos*.| Solo llegaba una señal… *vacía*.|
+{S5} ¿La pista para arreglarla?| Unos registros de *1981*.| Una falla parecida…| de hace *45* años.|
+{S6} Entonces la NASA reinició| una de sus computadoras…| a casi *26* mil millones de kilómetros.|
+{S7} Y el *19* de diciembre…| ¡volvieron los datos científicos!|
+{S8} Ahora, el dato *curioso*.| Todas sus computadoras juntas| tienen unos *68* kilobytes de memoria.| Una sola foto de tu celular| pesa muchísimo más.|
+{S9} Y lleva un disco de *oro*…| con saludos en *55* idiomas,| por si alguien la encuentra.|
+{S10} ¿Tú qué mensaje le *mandarías*?|
