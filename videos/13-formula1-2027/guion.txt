@@ -1,0 +1,15 @@
+# 13 — Fórmula 1 2027: lo que viene + dato curioso (~55 s) · estilo CGI motion
+# Fuentes (consultadas 2026-12-23):
+# Motor 58/42 (antes 53/47), 420 kW, -15 km: Yahoo Sports "2027 Formula 1 Rule Changes Explained"; motorsport.com LAT (Consejo Mundial FIA, 23-jun-2026).
+# Carreras de 305 a 290 km porque el tanque no alcanza (Mónaco no cambia): Top Gear, The Race, Racer (22-sep-2026).
+# Calendario: 24 carreras, abre Baréin 14-mar, vuelven Portugal y Turquía (no corrían desde 2021): Sky Sports, Wikipedia.
+# Antonelli, campeón más joven (20 años): formula1.com. V8 turbo desde 2030: formula1.com / FIA, 10-dic-2026.
+# Carga = peso del auto cerca de 200 km/h (con más velocidad la supera); nadie lo ha hecho con un F1: PlanetF1, The Drive.
+[excited] {S1} La Fórmula 1 cambia en *2027*…| y al final te cuento algo…| que parece *imposible*.|
+{S2} Primero, el motor.| Más *gasolina*…| y menos *batería*.| El *58* por ciento de la potencia| vendrá de la combustión.|
+{S3} Pero hay un problema…| gastan tanto,| que el tanque no alcanza.| Por eso casi todas las carreras| serán *quince* kilómetros más cortas.|
+{S4} También vuelven dos circuitos:| *Portugal*…| y *Turquía*.| Todo arranca el *14* de marzo,| en Baréin.|
+{S5} ¿Y el rival a vencer?| Kimi *Antonelli*.| Con solo *20* años,| es el campeón más joven de la historia.|
+{S6} Y ya es oficial:| en *2030*…| regresan los motores *V8*.|
+{S7} Ahora, el dato *curioso*.| A más de *200* kilómetros por hora,| el aire aplasta el carro contra el piso| con más fuerza que su propio peso.| O sea que, en teoría…| podría correr de *cabeza*,| pegado al techo de un túnel.|
+{S8} Nadie lo ha hecho con un Fórmula 1.| ¿Tú te *subirías*?|
