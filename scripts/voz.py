@@ -14,9 +14,9 @@ solo rehace words.js cuando hace falta.
 """
 import difflib, hashlib, json, os, re, subprocess, sys, unicodedata
 
-MIZAEL = "HRUUrQrYM9LfgDbWoMXS"  # narrador mexicano: voz de los videos hasta el 17
+MIZAEL = "HRUUrQrYM9LfgDbWoMXS"  # narrador mexicano: voz de los videos anteriores al 16 y del 17
 ALEXANDER_WAY = "MtJGX7LEQor5mNwuTiSy"  # voz copiada en Speko con permiso, elegida por Arlin el 27-dic-2026
-DESDE = 18  # primer video con Alexander Way
+DESDE = 16  # primer video con Alexander Way (el 17 ya se publicó con Mizael)
 
 VOZ = {
     "speed": float(os.environ.get("SPEKO_SPEED", "1.25")),  # se aplica con ffmpeg (atempo, sin cambiar el tono)
@@ -27,7 +27,7 @@ VOZ = {
 
 
 def voz_de(carpeta):
-    """Alexander Way desde el video 18; los anteriores conservan Mizael."""
+    """Alexander Way desde el video 16; los anteriores conservan Mizael."""
     if os.environ.get("SPEKO_VOICE"):
         return os.environ["SPEKO_VOICE"]
     n = re.match(r"\d+", os.path.basename(carpeta.rstrip("/")))
