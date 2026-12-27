@@ -10,6 +10,7 @@
 //   FX.espejo({y:0, brillo:1, rugoso:.2}) -> piso con reflejo real de la escena; esconder FLOOR. Dibuja la escena una vez más
 //   FX.piel(material,{color,fuerza})    -> dispersión bajo la superficie: piel, cera, goma, jade, hojas
 //   FX.rayos({fuerza:1})                -> luz volumétrica: rayos que respetan las sombras del sol
+//   FX.nube(1|2,{x,y,z,k,calor})        -> nube volcánica volumétrica: 1 = columna que sube, 2 = avalancha ardiente; k = avance, calor = brillo
 //   FX.color({contraste,saturacion,sombras,luces}) -> corrección de color de cine
 const FX=(()=>{
  const AN=1080,AL=1920,HF=THREE.HalfFloatType,V2=(x,y)=>new THREE.Vector2(x,y);
@@ -69,6 +70,22 @@ const FX=(()=>{
      float so=exp(-l*1.1)+.25*exp(-l*.28);float h=(p.y-nub.x)/(nub.y-nub.x);vec3 luz=cs*so*fa*2.1+mix(hor,cup,.4+.6*h)*(.45+.4*h);float df=length(p-fue);luz+=cfu/(1.+df*df*.5);float ab=1.-exp(-k*s*.42);S+=TT*ab*luz;dist+=TT*ab*x;pes+=TT*ab;TT*=1.-ab;if(TT<.02)break;}}
     if(pes>0.){float ne=1.-exp(-dist/pes*.006);S=mix(S,hor*(1.-TT),ne);}L+=T*S;T*=TT;}}
   gl_FragColor=vec4(L,T);}`,U);
+ // nube volcánica: columna (1) o avalancha (2) con brasas por dentro; se compone encima de las demás
+ const uN={prof:U.prof,ip:U.ip,iv:U.iv,ojo:U.ojo,n3:U.n3,t:U.t,o:{value:V3(0,0,0)},k:{value:0},cal:{value:1},mo:{value:0},am:{value:new THREE.Color('#1b2a3c')},pe:{value:.18},fo:{value:new THREE.Color(0,0,0)},ni:{value:.03}};
+ const mN=paso(`uniform sampler3D n3;uniform sampler2D prof;uniform mat4 ip,iv;uniform vec3 ojo,o,am,fo;uniform float t,k,cal,mo,pe,ni;
+ float f(vec3 p){return texture(n3,p).r*.55+texture(n3,p*2.3).g*.3+texture(n3,p*5.3).g*.15;}
+ // x = densidad, y = calor
+ vec2 dn(vec3 w){vec3 p=w-o;if(mo<1.5){float top=k*7.5;float y=p.y;if(y<-.3||y>top+2.6)return vec2(0.);float r=length(p.xz);vec3 q=vec3(p.x,p.y-t*1.5,p.z)*.085;float n=f(q+f(q*1.6)*.12);
+   float R=.35+y*.24;float c=(1.-r/R)*smoothstep(top+.4,top-.8,y);vec3 e=p-vec3(0.,top,0.);e.y*=1.35;float RR=.7+k*2.3;float h=1.-length(e)/RR;float a=max(c,h)*1.1+(n-.52)*2.5;float d=clamp(a*2.6,0.,1.)*smoothstep(-.3,.15,y);
+   return vec2(d,(exp(-max(y,0.)*.42)*1.5+.16)*smoothstep(.62,.40,n+.1*r));}
+  float g=-pe*p.z,x=k-p.z+(texture(n3,vec3(w.x*.07,.3,t*.02)).r-.5)*3.;if(x<0.||p.y<g-.4)return vec2(0.);float y=p.y-g;vec3 q=vec3(p.x,p.y-t*.55,p.z-t*2.6)*.075;float n=f(q+f(q*1.7+.3)*.14);
+  float H=5.2*sqrt(min(x/4.,1.))*(.8+.05*min(x,8.));float a=(1.-y/H)*1.25*smoothstep(10.,5.,abs(p.x))+(n-.55)*2.7;return vec2(clamp(a*2.4,0.,1.),(exp(-y*1.05)*exp(-x*.10)*1.55+.09)*smoothstep(.57,.36,n));}
+ void main(){vec4 z=ip*vec4(v*2.-1.,1.,1.);vec3 d=normalize((iv*vec4(normalize(z.xyz/z.w),0.)).xyz);float pr=texture2D(prof,v).r;vec4 q=ip*vec4(v*2.-1.,pr*2.-1.,1.);float mx=pr>=1.?1e4:length(q.xyz/q.w);
+  vec3 lo=mo<1.5?o+vec3(-4.6,-.3,-4.6):o+vec3(-10.,-pe*(k+2.)-.5,-14.),hi=mo<1.5?o+vec3(4.6,k*7.5+3.,4.6):o+vec3(10.,9.,k+2.);vec3 a=(lo-ojo)/d,b=(hi-ojo)/d,m=min(a,b),M=max(a,b);float n=max(max(m.x,max(m.y,m.z)),0.),f_=min(min(M.x,min(M.y,M.z)),mx);if(f_<=n){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+  float ru=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=(f_-n)/64.;vec3 L=vec3(0.);float T=1.;for(int i=0;i<64;i++){float x=n+s*(float(i)+ru);vec3 p=ojo+d*x;vec2 e=dn(p);if(e.x>.01){float up=dn(p+vec3(.25,.75,.2)).x,dw=dn(p-vec3(0.,.9,0.)).y;
+   vec3 c=am*(1.15-.85*up)+vec3(1.,.30,.055)*cal*dw*.5;c+=mix(vec3(1.,.16,.02),vec3(1.,.62,.22),smoothstep(.5,1.5,e.y))*e.y*e.y*cal*4.2;float ab=1.-exp(-e.x*s*2.6);float nb=exp(-x*ni);L+=T*ab*mix(fo,c,nb);T*=1.-ab;if(T<.02)break;}}
+  gl_FragColor=vec4(L,T);}`,uN,{transparent:true,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.SrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.SrcAlphaFactor});
+ const nube=(modo,{x=0,y=0,z=0,k=0,calor=1,ambiente,fondo,niebla=.03,pendiente=.18}={})=>{uN.mo.value=modo;if(!modo)return;vol=true;U.n3.value=ruido3();uN.o.value.set(x,y,z);uN.k.value=k;uN.cal.value=calor;uN.pe.value=pendiente;uN.ni.value=niebla;if(ambiente)uN.am.value.set(ambiente);if(fondo)uN.fo.value.set(fondo)};
  const nubes=({y0=26,y1=40,cubre=.5,escala=.02,densidad=1}={})=>{vol=true;U.nub.value.set(y0,y1,cubre,densidad);U.nesc.value=escala};
  const humo=({x=0,y=0,z=0,radio=.5,abre=.2,suelo=0,anillo=0,densidad=1}={})=>{if(densidad>0)vol=true;U.hum.value.set(x,y,z,anillo);U.hur.value.set(radio,abre,suelo,densidad)};
  // luz del fuego: ilumina humo, nubes y mar
@@ -181,8 +198,8 @@ const FX=(()=>{
   if(o.ao){uO.pr.value.copy(cam.projectionMatrix);uO.R.value=o.aoRadio;uOB.nf.value.set(cam.near,cam.far);pasar(mO,AOT);uOB.a.value=AOT.texture;pasar(mOB,AOB)}
   if(o.rayos&&sun.shadow.map){uR.sm_.value=sun.shadow.map.texture;uR.mx.value.copy(sun.shadow.matrix);uR.L.value.copy(sun.position).sub(sun.target.position).normalize();uR.c.value.copy(sun.color).multiplyScalar(sun.intensity);pasar(mR,RAY)}
   uM.oc.value=AOB.texture;uM.ka.value=o.ao;uM.ra.value=RAY.texture;uM.kr.value=sun.shadow.map?o.rayos:0;
-  if(vol)pasar(mVol,VOL);uM.a.value=AC.texture;uM.vo.value=VOL.texture;uM.hv.value=vol?1:0;pasar(mM,MX);
+  if(vol)pasar(mVol,VOL);if(vol&&uN.mo.value){const ac=renderer.autoClear;renderer.autoClear=false;pasar(mN,VOL);renderer.autoClear=ac}uM.a.value=AC.texture;uM.vo.value=VOL.texture;uM.hv.value=vol?1:0;pasar(mM,MX);
   let s=MX,w=AN,h=AL;B.forEach(([d],i)=>{uD.a.value=s.texture;uD.px.value.set(1/s.width,1/s.height);uD.um.value=i?0:o.umbral;pasar(mD,d);s=d});
   for(let i=B.length-2;i>=0;i--){uU.a.value=s.texture;uU.b.value=B[i][0].texture;uU.px.value.set(1/s.width,1/s.height);pasar(mU,B[i][1]);s=B[i][1]}
   uF.a.value=MX.texture;uF.b.value=s.texture;uF.k.value=o.bloom*.35;uF.ex.value=o.exposicion;uF.gr.value=o.grano;uF.ti.value.set(...o.tinte);uF.co.value=o.contraste;uF.sa.value=o.saturacion;uF.so.value.set(...o.sombras);uF.lu.value.set(...o.luces);pasar(mF,null)}
- return {o,iniciar:iniciarFX,render,cielo,eclipse,ruido3,U,luzSol,nubes,humo,fuego,mar,chispas,llama,pbr,oclusion,suave,espejo,piel,rayos,color,uEspejo:uE2,SOL,sinVolumen:()=>{vol=false}}})();
+ return {o,iniciar:iniciarFX,render,cielo,eclipse,ruido3,U,luzSol,nube,nubes,humo,fuego,mar,chispas,llama,pbr,oclusion,suave,espejo,piel,rayos,color,uEspejo:uE2,SOL,sinVolumen:()=>{vol=false;uN.mo.value=0;U.nub.value.w=0;U.hur.value.w=0}}})();
