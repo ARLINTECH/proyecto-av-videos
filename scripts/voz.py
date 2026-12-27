@@ -1,4 +1,4 @@
-"""Paso 1 y 2: voz con Speko (dos voces que se alternan, a 1.25x) y tiempos por palabra (words.js).
+"""Paso 1 y 2: voz con Speko (Alexander Way a 1.25x) y tiempos por palabra (words.js).
 
 Uso: python scripts/voz.py videos/05-modo-oscuro
 
@@ -15,9 +15,8 @@ solo rehace words.js cuando hace falta.
 import difflib, hashlib, json, os, re, subprocess, sys, unicodedata
 
 MIZAEL = "HRUUrQrYM9LfgDbWoMXS"  # narrador mexicano: voz de los videos hasta el 17
-EDGEWATER = "f84Is9r7ej0llcJORBHr"  # voces copiadas en Speko con permiso, elegidas por Arlin el 27-dic-2026
-ALEXANDER_WAY = "MtJGX7LEQor5mNwuTiSy"
-DESDE = 18  # primer video que alterna las dos voces
+ALEXANDER_WAY = "MtJGX7LEQor5mNwuTiSy"  # voz copiada en Speko con permiso, elegida por Arlin el 27-dic-2026
+DESDE = 18  # primer video con Alexander Way
 
 VOZ = {
     "speed": float(os.environ.get("SPEKO_SPEED", "1.25")),  # se aplica con ffmpeg (atempo, sin cambiar el tono)
@@ -28,13 +27,13 @@ VOZ = {
 
 
 def voz_de(carpeta):
-    """Voz según el número del video: pares Edgewater, impares Alexander Way; antes del 18, Mizael."""
+    """Alexander Way desde el video 18; los anteriores conservan Mizael."""
     if os.environ.get("SPEKO_VOICE"):
         return os.environ["SPEKO_VOICE"]
     n = re.match(r"\d+", os.path.basename(carpeta.rstrip("/")))
     if not n or int(n.group()) < DESDE:
         return MIZAEL
-    return ALEXANDER_WAY if int(n.group()) % 2 else EDGEWATER
+    return ALEXANDER_WAY
 
 
 def leer_guion(carpeta):
