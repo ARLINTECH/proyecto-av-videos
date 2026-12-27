@@ -2,6 +2,8 @@
 
 python scripts/producir.py                 -> todos los videos con cambios
 python scripts/producir.py videos/05-x     -> solo ese
+python scripts/producir.py --plan [video]  -> hace las voces y dice qué hay que renderizar (para repartirlo en GitHub)
+python scripts/producir.py --unir video partes/  -> pega los tramos ya renderizados y publica el enlace
 Variable SIN_SUBIR=1 para probar sin subir.
 """
 import glob, hashlib, json, os, subprocess, sys
@@ -29,7 +31,11 @@ def leer(p, defecto=None):
     return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else (defecto if defecto is not None else {})
 
 
-def producir(carpeta):
+PARTES = 6  # máquinas de GitHub por video
+
+
+def producir(carpeta, modo=None, partes=None):
+    """modo None: todo aquí mismo · "plan": solo voz, devuelve True si falta render · "unir": usa los tramos ya hechos."""
     nombre = os.path.basename(carpeta)
     necesita_voz = os.path.exists(os.path.join(carpeta, "guion.txt")) and not os.path.exists(os.path.join(carpeta, "voz.wav"))
     if necesita_voz and not os.environ.get("SPEKO_API_KEY", "").strip():
@@ -39,15 +45,19 @@ def producir(carpeta):
         print(f"[{nombre}] sin index.html todavía: solo genero la voz y los tiempos.")
         subprocess.run([sys.executable, os.path.join(RAIZ, "scripts/voz.py"), carpeta], check=True)
         return
-    subprocess.run([sys.executable, os.path.join(RAIZ, "scripts/voz.py"), carpeta], check=True)
+    if modo != "unir":
+        subprocess.run([sys.executable, os.path.join(RAIZ, "scripts/voz.py"), carpeta], check=True)
     est_p = os.path.join(carpeta, "estado.json")
     est = leer(est_p)
     f = firma(carpeta)
     if est.get("firma") == f and est.get("video_url") and os.environ.get("FORZAR") != "1":
         print(f"[{nombre}] sin cambios, no se vuelve a renderizar.")
         return
+    if modo == "plan":
+        return True
     mp4 = os.path.join(RAIZ, "salida", f"proyecto_av_{nombre}.mp4")
-    subprocess.run([sys.executable, os.path.join(RAIZ, "scripts/render.py"), carpeta, mp4], check=True)
+    extra = ["--unir", partes, mp4] if modo == "unir" else [mp4]
+    subprocess.run([sys.executable, os.path.join(RAIZ, "scripts/render.py"), carpeta, *extra], check=True)
     est.update({"firma": f, "renderizado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "mp4": os.path.basename(mp4)})
     # portada para ver el resultado directamente en GitHub
@@ -64,14 +74,26 @@ def producir(carpeta):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--unir"]:
+        producir(sys.argv[2].rstrip("/"), "unir", sys.argv[3])
+        sys.exit()
+    plan = sys.argv[1:2] == ["--plan"]
+    if plan:
+        sys.argv.pop(1)
+    pendientes = []
     carpetas = [a.rstrip("/") for a in sys.argv[1:]] or sorted(glob.glob(os.path.join(RAIZ, "videos", "*")))
     fallos = []
     for c in carpetas:
         if os.path.isdir(c):
             try:
-                producir(c)
+                if producir(c, "plan" if plan else None):
+                    pendientes.append(os.path.relpath(c, RAIZ))
             except subprocess.CalledProcessError as e:
                 print(f"[{os.path.basename(c)}] FALLÓ: {e}")
                 fallos.append(c)
+    if plan and os.environ.get("GITHUB_OUTPUT"):
+        tramos = [{"video": v, "nombre": os.path.basename(v), "parte": i, "de": PARTES} for v in pendientes for i in range(PARTES)]
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write(f"videos={json.dumps(pendientes)}\ntramos={json.dumps(tramos)}\n")
     if fallos:
         sys.exit(f"Fallaron: {fallos}")
