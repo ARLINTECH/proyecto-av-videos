@@ -1,0 +1,11 @@
+# 18 — 4 cosas útiles que Claude hace por ti en casa (~45 s) · estilo CGI motion · tema y casos elegidos por Arlin (2026-12-27)
+# Fuentes (consultadas 2026-12-27): support.claude.com "Upload files to Claude" (fotos desde la cámara del celular, PDF hasta 1.000 páginas)
+# y "Enable and use web search" (busca en internet y cita las fuentes; disponible también en cuentas gratis).
+[excited] {S1} ¿Se te cayó el *wifi*…| y no sabes qué significa esa luz *roja*?|
+{S2} Tómale una *foto* al router| y mándasela a *Claude*.| Te explica qué puede ser…| y qué probar, paso a *paso*.|
+{S3} Eso sí:| usa los *datos* del celular…| porque sin internet,| Claude tampoco *funciona*.|
+{S4} Dos.| ¿No sabes qué *cenar*?| Foto a la *nevera*…| y te arma una receta| con lo que *ya* tienes.|
+{S5} Tres.| ¿Un contrato *larguísimo*?| Sube el PDF| y pídele que te lo explique *fácil*…| y que busque la letra *pequeña*.|
+{S6} Cuatro.| ¿Un *viaje*?| Dile los días y tu *presupuesto*.| Claude busca en internet…| y te arma el *plan*.|
+{S7} Pero *ojo*:| a veces se *equivoca*.| Lo importante, confírmalo *siempre*.|
+{S8} ¿Cuál vas a probar *primero*?|
