@@ -110,7 +110,7 @@ function capRender(t){let gi=-1;for(let i=0;i<GR.length;i++){if(W[GR[i][0]].s<=t
 
 const orb=(c,r,a,y)=>V3(c.x+Math.sin(a)*r,y,c.z+Math.cos(a)*r);
 function look(pos,at,fov=36,roll=0){cam.fov=fov;cam.updateProjectionMatrix();cam.up.set(Math.sin(roll),Math.cos(roll),0);cam.position.copy(pos);cam.lookAt(at);cam.updateMatrixWorld()}
-const BG=new THREE.Color();function bg(c,near=14,far=42){BG.set(c);scene.background.copy(BG);scene.fog.color.copy(BG);scene.fog.near=near;scene.fog.far=far;FM.color.copy(BG)}
+const BG=new THREE.Color();function bg(c,near=14,far=42){BG.set(c);scene.background.copy(BG);if(scene.fog){scene.fog.color.copy(BG);scene.fog.near=near;scene.fog.far=far}FM.color.copy(BG)}
 
 function light(x,y,z,a=2.2,b=1.6){sun.target.position.set(x,y,z);sun.position.set(x+4,y+9,z+5);sun.intensity=a;rim.target.position.set(x,y,z);rim.position.set(x-6,y+4,z-7);rim.intensity=b}
 let ALL=[];const show=(...a)=>{ALL.forEach(o=>o.visible=false);a.forEach(o=>o.visible=true)};
