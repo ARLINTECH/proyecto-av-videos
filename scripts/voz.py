@@ -1,4 +1,4 @@
-"""Paso 1 y 2: voz con Speko (Mizael a 1.25x) y tiempos por palabra (words.js).
+"""Paso 1 y 2: voz con Speko (dos voces que se alternan, a 1.25x) y tiempos por palabra (words.js).
 
 Uso: python scripts/voz.py videos/05-modo-oscuro
 
@@ -14,14 +14,27 @@ solo rehace words.js cuando hace falta.
 """
 import difflib, hashlib, json, os, re, subprocess, sys, unicodedata
 
-VOZ = {  # Voz oficial: "Mizael" (narrador mexicano, ElevenLabs v3) a 1.25x (elegida por Arlin el 19-dic-2026; antes Christian).
-    # Antes: Ask Mono ElLTxvmpawbzjs3bh2HE. Arlin quiere LA MISMA voz en todos los videos: no cambiarla por video.
-    "voice": os.environ.get("SPEKO_VOICE", "HRUUrQrYM9LfgDbWoMXS"),
+MIZAEL = "HRUUrQrYM9LfgDbWoMXS"  # narrador mexicano: voz de los videos hasta el 17
+EDGEWATER = "f84Is9r7ej0llcJORBHr"  # voces copiadas en Speko con permiso, elegidas por Arlin el 27-dic-2026
+ALEXANDER_WAY = "MtJGX7LEQor5mNwuTiSy"
+DESDE = 18  # primer video que alterna las dos voces
+
+VOZ = {
     "speed": float(os.environ.get("SPEKO_SPEED", "1.25")),  # se aplica con ffmpeg (atempo, sin cambiar el tono)
     "model": os.environ.get("SPEKO_MODEL", "eleven_v3_conversational"),
     "provider": os.environ.get("SPEKO_PROVIDER", "elevenlabs"),
     "language": "es",
 }
+
+
+def voz_de(carpeta):
+    """Voz según el número del video: pares Edgewater, impares Alexander Way; antes del 18, Mizael."""
+    if os.environ.get("SPEKO_VOICE"):
+        return os.environ["SPEKO_VOICE"]
+    n = re.match(r"\d+", os.path.basename(carpeta.rstrip("/")))
+    if not n or int(n.group()) < DESDE:
+        return MIZAEL
+    return ALEXANDER_WAY if int(n.group()) % 2 else EDGEWATER
 
 
 def leer_guion(carpeta):
@@ -66,13 +79,13 @@ def norm(w):
     return "".join(c for c in w if c.isalnum())
 
 
-def sintetizar(texto, destino):
+def sintetizar(texto, destino, voz):
     from spekoai import Speko
     key = os.environ.get("SPEKO_API_KEY", "").strip()
     if not key:
         sys.exit("Falta el secreto SPEKO_API_KEY en GitHub (Settings > Secrets and variables > Actions).")
     with Speko(api_key=key, timeout=300) as sp:
-        r = sp.synthesize(texto, language=VOZ["language"], voice=VOZ["voice"], model=VOZ["model"],
+        r = sp.synthesize(texto, language=VOZ["language"], voice=voz, model=VOZ["model"],
                           constraints={"allowed_providers": {"tts": [VOZ["provider"]]}})
     print(f"Voz generada con {r.provider}/{r.model} ({r.content_type}, {len(r.audio)} bytes)")
     crudo = destino + ".crudo"
@@ -159,7 +172,7 @@ def main(carpeta):
     firma = os.path.join(carpeta, ".guion_de_la_voz.txt")
     viejo = open(firma, encoding="utf-8").read() if os.path.exists(firma) else None
     if not os.path.exists(wav) or (viejo is not None and viejo != g):
-        sintetizar(texto_para_voz(g), wav)
+        sintetizar(texto_para_voz(g), wav, voz_de(carpeta))
         with open(firma, "w", encoding="utf-8") as f:
             f.write(g)
     elif viejo is None:
