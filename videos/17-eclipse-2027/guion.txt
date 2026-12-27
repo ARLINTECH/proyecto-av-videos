@@ -1,0 +1,9 @@
+[excited] {S1} El 2 de agosto de *2027*…| el día se va a volver *noche*.|
+{S2} La Luna va a tapar el Sol…| hasta por *6* minutos y 23 segundos.|
+{S3} Será el eclipse total más largo en tierra firme…| hasta el año *2114*.|
+{S4} La sombra mide *258* kilómetros de ancho.| Entra por España…| cruza el norte de *África*…| y pasa por Egipto y Arabia Saudita.|
+{S5} En ese momento baja la *temperatura*…| aparecen *planetas* en pleno día…| y muchos animales creen que ya anocheció.|
+{S6} Y se ve la *corona*…| la atmósfera del Sol,| a más de un *millón* de grados.|
+{S7} Ahora, el dato *curioso*.| El Sol es unas *400* veces más ancho que la Luna…| pero está unas 400 veces más *lejos*.| ¡Por eso encajan casi perfecto!|
+{S8} Y no es para siempre.| La Luna se aleja casi *4* centímetros cada año.| En unos *600* millones de años…| habrá un último eclipse total.|
+{S9} ¿Tú viajarías para *verlo*?|
