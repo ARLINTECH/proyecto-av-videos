@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"></head><body>
+<script>window.DUR=9;window.WORDS=[];window.KEYS=new Set()</script>
+<script src="../lib/three.min.js"></script><script src="../lib/cgi.js"></script><script src="../lib/fx.js"></script>
+<script>
+// Prueba de efectos: cohete al amanecer sobre el mar. Usa las 7 técnicas de plantilla/lib/fx.js.
+FX.iniciar({bloom:.42,blur:4,exposicion:.84,tinte:[1.04,.93,1.08]});
+const TP=FX.pbr('panel',2,1.6),TM=FX.pbr('metal',2,2),TC=FX.pbr('concreto',2,2);
+const mat=(c,t,m=0,x={})=>new THREE.MeshPhysicalMaterial(Object.assign({color:c,metalness:m,normalScale:new THREE.Vector2(.8,.8)},t,x));
+const BL=mat('#eeece6',TP,0,{clearcoat:.35,clearcoatRoughness:.3}),NE=mat('#1c1e24',TP,.2),NA=mat('#ff4a12',TP,0,{clearcoat:.5}),AC_=mat('#b9bec8',TM,1),CO=mat('#8e8f90',TC),HI=mat('#6b727f',TM,.8),RO=mat('#c23a1c',TM,.3);
+const CT=add(G());{const B=(a,b,h,y,m)=>CT.add(me(cyl(a,b,h,64),m,0,y,0));B(.42,.42,3.2,1.9,BL);B(.427,.427,.3,3.0,NE);B(.426,.426,.1,1.2,NA);B(.55,.42,.3,3.65,AC_);B(.55,.55,1.1,4.35,BL);B(.556,.556,.09,3.9,NA);
+ CT.add(lathe([[.55,4.9],[.53,5.1],[.46,5.35],[.34,5.62],[.18,5.84],[.07,5.93],[0,5.95]],BL,64));
+ const tob=(r,x,y)=>{const n=lathe([[r*.45,.4],[r*.5,.28],[r*.72,.12],[r*.95,-.08],[r*1.02,-.2],[r*.96,-.2],[r*.66,.12]],AC_,40);n.position.set(x,y,0);CT.add(n)};
+ for(const s of [-1,1]){CT.add(me(cyl(.3,.3,2.9,48),BL,s*.74,1.6,0));CT.add(me(cyl(.306,.306,.16,48),NE,s*.74,2.75,0));const c=lathe([[.3,3.05],[.26,3.3],[.16,3.52],[.05,3.64],[0,3.66]],NA,48);c.position.x=s*.74;CT.add(c);for(const y of [.6,2.6])CT.add(me(box(.12,.1,.16),HI,s*.44,y,0));tob(.28,s*.74,-.05)}tob(.36,0,.0);
+ for(let i=0;i<3;i++)CT.add(me(box(.06,2.9,.05),HI,Math.sin(.5+i*2.1)*.43,1.9,Math.cos(.5+i*2.1)*.43));
+ const d=decal('proyecto_av',.42,1.9,220,1000,'900 1px Inter','#000');d.material.map=lienzo(256,1160,(g,w,h)=>{g.translate(w/2,h/2);g.rotate(-PI/2);g.fillStyle='#d8380f';g.font='900 180px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('proyecto_av',0,0,1080)});d.position.set(0,1.95,.432);CT.add(d)}
+const FL=[[-.74,.24,3.6],[0,.32,4.4],[.74,.24,3.6]].map(([x,r,l])=>{const f=FX.llama(r,l,5);f.position.set(x,-.22,0);CT.add(f);return f});
+// plataforma en el mar
+const PL=add(G(me(rbox(7,.5,7,.12),CO,0,1.15,0),me(rbox(3.2,.22,3.2,.05),HI,0,1.5,0)));for(const x of [-2.8,2.8])for(const z of [-2.8,2.8])PL.add(me(cyl(.34,.42,4,28),RO,x,-.8,z));for(let i=0;i<4;i++){const a=i*PI/2;PL.add(rod(V3(Math.cos(a)*3.9*.72-Math.sin(a)*2.8,-.3,Math.sin(a)*2.8+Math.cos(a)*2.8),V3(Math.cos(a)*2.8+Math.sin(a)*2.8,.9,Math.sin(a)*2.8-Math.cos(a)*2.8),.07,RO))}
+{const T=G(),h=6.6;for(const x of [-.35,.35])for(const z of [-.35,.35])T.add(rod(V3(x,0,z),V3(x,h,z),.05,RO));for(let i=0;i<11;i++){const y=i*.6;for(const s of [-1,1]){T.add(rod(V3(-.35,y,s*.35),V3(.35,y+.6,s*.35),.026,RO));T.add(rod(V3(s*.35,y,-.35),V3(s*.35,y+.6,.35),.026,RO))}}T.add(me(box(.9,.1,.9),HI,0,h,0));for(const y of [3.4,5.2])T.add(rod(V3(.35,y,0),V3(1.15,y,0),.05,HI));T.position.set(-2.05,1.4,-.2);PL.add(T);
+ for(const [x,y,z] of [[-2.05,8.15,-.2],[3.2,1.7,3.2],[-3.2,1.7,3.2]]){PL.add(me(new THREE.SphereGeometry(.07,16,12),new THREE.MeshBasicMaterial({color:new THREE.Color(14,1.6,.6),toneMapped:false}),x,y,z,false))}
+ for(let i=0;i<9;i++)PL.add(me(box(.5,.05,.04),new THREE.MeshBasicMaterial({color:new THREE.Color(5,3.4,1.7),toneMapped:false}),-3+i*.75,1.2,3.52,false))}
+const MAR=add(FX.mar({ola:1.15})),CH=add(FX.chispas(6000,{vel:6,abre:.35}));
+FX.cielo({alto:.085,giro:.32,niebla:.0065,luz:8,ambiente:1.1});FX.nubes({y0:30,y1:44,cubre:.56,escala:.017});
+const T0=2.0,alt=t=>1.85+(t<T0?0:1.25*Math.pow(t-T0,2.35));
+iniciar([3.2,6.0],t=>{show(CT,PL,MAR,CH);const y=alt(t),v=(alt(t+.01)-alt(t-.01))/.02,k=eio(p(t,T0-1.1,T0));
+ at(CT,Math.sin(t*61)*.006*k,y,0);FL.forEach(f=>{f.userData.k.value=k*(.92+.08*Math.sin(t*70));f.scale.y=Math.min(1,Math.max(.05,(y-1.75)/3.4))});
+ CH.userData.o.value.set(0,y-.4,0);CH.userData.ve.value.set(0,v,0);CH.userData.k.value=k;CH.visible=k>0;CH.userData.piso.value=1.62;
+ FX.fuego(0,y-1.4,0,k*(26+3*Math.sin(t*53)));FX.humo({y:y-1.1,radio:.35,abre:.22,suelo:1.35,anillo:6.5*eo(p(t,T0-.9,T0+3)),densidad:k});
+ if(t<3.2){const u=p(t,0,3.2);FX.luzSol(0,4,0);look(V3(lerp(5.5,3.6,sm(u)),lerp(.95,1.5,u),lerp(17,13.5,sm(u))),V3(.2,lerp(4.4,4.7,u),0),42)}
+ else if(t<6.0){const u=p(t,3.2,6.0);FX.luzSol(0,y+2,0);look(V3(lerp(-7,-8.5,u),lerp(2.2,3.4,u),lerp(10,13,u)),V3(0,lerp(3.6,y+.6,sm(cl(u*1.2))),0),lerp(48,54,u),.02)}
+ else{const u=p(t,6,9),yy=y;FX.luzSol(0,yy+2,0);look(V3(lerp(5.5,3.0,u),yy+lerp(6.5,1.2,sm(u)),lerp(6.5,9.5,u)),V3(0,yy+lerp(2.6,1.6,u),0),48,lerp(-.06,.05,u))}
+});
+</script></body></html>

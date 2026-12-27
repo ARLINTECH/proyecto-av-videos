@@ -124,4 +124,4 @@ const spr=(c,s,o=1)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:hal
 const azar=(sd=7)=>()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646};
 function lienzo(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const x=new THREE.CanvasTexture(c);x.encoding=THREE.sRGBEncoding;x.anisotropy=8;return x}
 function iniciar(cortes,dibujar){window.render=t=>{dibujar(t);let fl=0;cortes.forEach(k=>{const c=typeof k==='number'?k:S(k);fl=Math.max(fl,1-p(Math.abs(t-c),0,.14))});$('flash').style.opacity=fl*.3;
- renderer.render(scene,cam);capRender(t);$('progf').style.width=(cl(t/DUR)*800)+'px'};render(0)}
+ if(typeof FX!=='undefined'&&FX.o.listo)FX.render(t,dibujar);else renderer.render(scene,cam);capRender(t);$('progf').style.width=(cl(t/DUR)*800)+'px'};render(0)}
