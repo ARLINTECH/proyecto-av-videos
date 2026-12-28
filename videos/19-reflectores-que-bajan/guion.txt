@@ -4,8 +4,13 @@
 {S4} Cuentan que en una noche de *niebla*…| el inglés Percy *Shaw* manejaba por un camino peligroso…| casi a ciegas.|
 {S5} De pronto, vio dos *luces* en la oscuridad…| ¡eran los ojos de un *gato*!|
 {S6} Y pensó…| ¿y si la *carretera* también tuviera ojos?|
-{S7} Así nacieron.| El cristal devuelve la luz de tus *faros*…| directo hacia ti.| Sin cables… y sin *pilas*.|
-{S8} Pero mira el *truco*.| Cuando pasa la llanta, la goma se hunde…| y limpia el cristal como un *párpado*.| ¡Y hasta guarda agua de *lluvia* para lavarlo!|
-{S9} Al principio se vendían *poco*…| hasta que llegó la *guerra*.| Con las calles a oscuras…| les pedían *40* mil por semana.|
-{S10} Y hoy hay otros que se cargan con el *Sol*…| y brillan con luz *propia*.| Los normales se ven a *90* metros…| estos, hasta a *900*.|
-{S11} ¿Los has visto en tu *país*?|
+{S7} Así nacieron.| Y mira cómo *funcionan*.|
+{S8} Por fuera, una base de *hierro* aguanta el peso.| Adentro, una goma *flexible*…| y cuatro ojos de *cristal*.| Dos miran hacia un lado… y dos hacia el *otro*.|
+{S9} De noche, la luz de tus *faros* entra al cristal…| rebota en un *espejo* al fondo…| y vuelve directo hacia *ti*.| Por eso parece *encendido*…| pero no usa cables… ni *pilas*.|
+{S10} ¿Y cuando lo *pisan*?| La goma se dobla…| y los cristales bajan por *debajo* de la calle.| Así la llanta no los *aplasta*.|
+{S11} Al bajar, rozan un *borde* de goma…| que los limpia como un *párpado*.| ¡Y la base guarda agua de *lluvia* para lavarlos!|
+{S12} La llanta se va…| la goma recupera su *forma*…| y queda listo para el *siguiente* carro.|
+{S13} Y los colores también *hablan*.| En Inglaterra, el blanco separa *carriles*…| el rojo marca la *orilla*…| y el verde, una *salida*.|
+{S14} Al principio se vendían *poco*…| hasta que llegó la *guerra*.| Con las calles a oscuras…| les pedían *40* mil por semana.|
+{S15} Y hoy hay otros que se cargan con el *Sol*…| y brillan con luz *propia*.| Los normales se ven a *90* metros…| estos, hasta a *900*.|
+{S16} ¿Los has visto en tu *país*?|
