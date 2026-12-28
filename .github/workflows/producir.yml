@@ -1,6 +1,6 @@
 name: Producir videos
 # Hace la voz, los subtítulos, la animación y publica el MP4 en GitHub Pages (rama publico).
-# 1) voces · 2) render repartido en 6 máquinas por video · 3) unir, publicar enlace y guardar estado.
+# 1) voces · 2) render repartido en 12 máquinas por video · 3) unir, publicar enlace y guardar estado.
 # Corre sola cuando cambia algo en videos/, o a mano desde la pestaña Actions.
 on:
   push:
