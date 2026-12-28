@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"></head><body>
 <script src="../../plantilla/lib/three.min.js"></script><script src="words.js"></script><script src="../../plantilla/lib/tierra.js"></script><script src="../../plantilla/lib/cgi.js"></script><script src="../../plantilla/lib/fx.js"></script>
 <script>
-// Video 18 — 4 cosas útiles que Claude hace por ti en casa. CGI motion. Las pantallas son ilustrativas (no copian la app).
-FX.iniciar({bloom:.45,blur:4});
+// Video 20 — 4 cosas útiles que Claude hace por ti en casa. CGI motion. Las pantallas son ilustrativas (no copian la app).
+FX.iniciar({bloom:.45,blur:4});FX.oclusion({radio:.5,fuerza:.8});FX.suave(.35);FX.color({contraste:1.15,saturacion:1.12,sombras:[-.003,.002,.012],luces:[1.02,1,.98]});
 const OR='#ff7a45',AZ='#6fb8ff',VE='#35d39a',RO='#ff3527';
 const F=(g,s,w=800)=>g.font=`${w} ${s}px Inter,sans-serif`;
 const rr=(g,x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
@@ -28,7 +28,7 @@ const scr={
  wifi:(g,t,o)=>{base(g);burb(g,220,430,()=>{g.save();g.beginPath();g.roundRect(250,240,410,270,24);g.clip();g.fillStyle='#c9b9a4';g.fillRect(250,240,410,270);dRouter(g,455,420,.75);g.restore();tx(g,'¿Qué es la luz roja?',455,590,38,'#221f1c',700,'center')});resp(g,740,'Prueba esto:',[['1','Revisa los cables'],['2','Apágalo 30 s'],['3','¿Hay una avería?'],['4','Llama a tu compañía']],t,o.t,o.d)},
  datos:(g,t,o)=>{g.fillStyle='#eceef3';g.fillRect(0,0,SW,SH);rr(g,SW/2-90,26,180,44,22,'#0b0c10');tx(g,'Conexión',50,190,64,'#16181f',900);const fila=(y,n,k)=>{rr(g,40,y,640,170,36,'#fff');tx(g,n,80,y+102,46,'#16181f',700);rr(g,510,y+45,136,80,40,k>.5?'#2fbf71':'#c5c9d3');g.fillStyle='#fff';g.beginPath();g.arc(lerp(550,606,k),y+85,33,0,7);g.fill()};fila(260,'Wi-Fi',0);fila(460,'Datos móviles',eio(p(t,o.t,o.t+.25)));for(let i=0;i<4;i++){const k=back(p(t,o.t+.2+i*.1,o.t+.5+i*.1));rr(g,170+i*100,1180,70,-1*0+1,0,'#0000');rr(g,170+i*100,1180-(90+i*90),70,90+i*90,16,'#d3d7e0');if(k>0)rr(g,170+i*100,1180-(90+i*90)*k,70,(90+i*90)*k,16,'#2fbf71')}},
  cena:(g,t,o)=>{base(g);burb(g,220,430,()=>{g.save();g.beginPath();g.roundRect(250,240,410,270,24);g.clip();g.fillStyle='#b9cbd8';g.fillRect(250,240,410,270);dNevera(g,455,375,.75);g.restore();tx(g,'¿Qué ceno hoy?',455,590,40,'#221f1c',700,'center')});resp(g,740,'Tortilla de verduras',[['✓','Huevos',VE],['✓','Tomate',VE],['✓','Pimiento',VE],['✓','Queso',VE]],t,o.t,.16)},
- pdf:(g,t,o)=>{base(g);burb(g,220,200,()=>{rr(g,254,246,120,148,16,RO);tx(g,'PDF',314,338,42,'#fff',900,'center');tx(g,'contrato',396,316,42,'#221f1c',800);tx(g,'48 páginas',396,366,32,'#7d746a',600)});resp(g,520,'En palabras fáciles:',[['1','Dura 12 meses'],['2','Pagas cada día 5'],['3','Se renueva solo'],['!','Multa si cancelas',RO]],t,o.t,.22)}};
+ pdf:(g,t,o)=>{base(g);burb(g,220,200,()=>{rr(g,254,246,120,148,16,RO);tx(g,'PDF',314,338,42,'#fff',900,'center');tx(g,'contrato',396,316,42,'#221f1c',800);tx(g,'48 páginas',396,366,32,'#7d746a',600)});resp(g,520,'En palabras fáciles:',[['1','Dura 12 meses'],['2','Pagas cada día 5'],['3','Se renueva solo'],['!','Multa si cancelas',RO]],t,o.t,.15)}};
 const pant=(m,t,o)=>{pg.save();pg.globalAlpha=1;pg.shadowBlur=0;scr[m](pg,t,o||{});pg.restore();PT.needsUpdate=true};
 
 // ---------- router ----------
@@ -104,9 +104,9 @@ iniciar(['S2','S3','S4','S5','S6','S7','S8'],t=>{
  }else if(t<s7){const est=EST.map((s,i)=>{const r=azar(100+i*37);r();s.position.set((r()-.5)*7,r()*6.5-.8,-3-r()*3);s.material.opacity=.3+.4*Math.abs(Math.sin(t*1.5+i));return s});
   const avion=(c,R,a)=>{const P=x=>V3(c.x+Math.cos(x)*R,c.y+Math.sin(x)*R*.35,c.z+Math.sin(x)*R*.95);const q=P(a),n=P(a+.05);AVI.position.copy(q);AVI.up.copy(q.clone().sub(c).normalize().add(V3(0,1.3,0)).normalize());AVI.lookAt(n)};
   if(t<wDi-.15){show(GLO,AVI,...est);bg('#0b2a5c');light(0,1.5,0,2.6,2);const u=p(t,s6,wDi);at(GLO,0,1.55,0,.25,t*.9,0);GLO.scale.setScalar(back(p(t,s6-.05,s6+.4)));avion(V3(0,1.55,0),1.75,2.3-(t-s6)*2.2);look(V3(lerp(-1,.8,u),2.2,8.2),V3(0,1.45,0),42);
-  }else if(t<wC6-.15){show(MAL,FLOOR,...MON.map(m=>m[0]));bg('#0b2a5c');light(0,1.5,0,2.5,2.2);const u=p(t,wDi-.15,wC6);at(MAL,-.72,.92,-.3,0,.35+.1*Math.sin(t*2),0);MAL.scale.setScalar(back(p(t,wDi-.15,wDi+.25)));MON.forEach(([m,c,i])=>{const a=wDi+.1+c*.15+i*.05,f=p(t,a,a+.3);m.visible=f>0;at(m,.3+c*.42,lerp(3.4,.1+i*.095,f*f),.65-c*.45,0,i,0);m.scale.setScalar(.85)});look(V3(lerp(-.6,.9,u),2.5,lerp(7.6,6.9,u)),V3(.05,1.15,0),42);
+  }else if(t<wC6-.15){show(MAL,FLOOR,...MON.map(m=>m[0]));bg('#0b2a5c');light(0,1.5,0,2.5,2.2);const u=p(t,wDi-.15,wC6);at(MAL,-.72,.92,-.3,0,.35+.1*Math.sin(t*2),0);MAL.scale.setScalar(back(p(t,wDi-.15,wDi+.25)));MON.forEach(([m,c,i])=>{const a=wDi-.05+c*.1+i*.035,f=p(t,a,a+.26);m.visible=f>0;at(m,.3+c*.42,lerp(3.4,.1+i*.095,f*f),.65-c*.45,0,i,0);m.scale.setScalar(.85)});look(V3(lerp(-.6,.9,u),2.5,lerp(7.6,6.9,u)),V3(.05,1.15,0),42);
   }else if(t<wAr-.2){show(GLO,RED,...est);bg('#0b2a5c');light(0,1.5,0,2.4,2);const u=p(t,wC6-.15,wAr);GLO.scale.setScalar(1.1);RED.scale.setScalar(1.1);at(GLO,0,1.55,0,.25,t*.9,0);at(RED,0,1.55,0,.25,t*.9,0);look(V3(lerp(.8,-.6,u),2.2,lerp(8,6.7,u)),V3(0,1.5,0),42);
-  }else{show(FLOOR,...DIAS);bg('#0b2a5c');light(0,1.5,0,2.3,2.2);const u=p(t,wAr-.2,s7);DIAS.forEach((g,i)=>{const e=back(p(t,wAr-.2+i*.1,wAr+.2+i*.1));at(g,lerp(i%2?4:-4,0,e),2.95-i*.68,0,0,lerp(i%2?1:-1,0,e)+.08*Math.sin(t*1.5+i*.5),0)});look(V3(lerp(-.9,.6,u),2.0,8.0),V3(0,1.42,0),42)}
+  }else{show(FLOOR,...DIAS);bg('#0b2a5c');light(0,1.5,0,2.3,2.2);const u=p(t,wAr-.2,s7);DIAS.forEach((g,i)=>{const e=back(p(t,wAr-.2+i*.06,wAr+.12+i*.06));at(g,lerp(i%2?4:-4,0,e),2.95-i*.68,0,0,lerp(i%2?1:-1,0,e)+.08*Math.sin(t*1.5+i*.5),0)});look(V3(lerp(-.9,.6,u),2.0,8.0),V3(0,1.42,0),42)}
  }else if(t<s8){bg(t<wLo-.1?'#4a2a08':'#0a3a2a');light(0,1.5,0,2.4,2.2);const u=p(t,s7,s8);
   if(t<wLo-.1){show(TRI,FLOOR);const e=back(p(t,s7-.05,s7+.35)),g=Math.exp(-Math.max(0,t-wEq)*4)*(t>wEq?1:0);at(TRI,0,1.55,0,0,lerp(-1.6,0,eo(p(t,s7,s7+.6)))+.25*Math.sin(t*2),Math.sin(t*32)*.12*g);TRI.scale.setScalar(Math.max(.001,e));look(V3(lerp(-.6,.5,u),2,7),V3(0,1.45,0),42)}
   else{show(CHK,FLOOR);const e=eo(p(t,wLo-.1,wLo+.6)),b=1+.12*Math.sin(p(t,wCo,wCo+.3)*PI);at(CHK,0,1.6,0,-.05,lerp(-PI*1.5,0,e)+.22*Math.sin((t-wLo)*1.8),0);CHK.scale.setScalar(b);look(V3(lerp(.7,-.4,u),2,7),V3(0,1.45,0),42)}
