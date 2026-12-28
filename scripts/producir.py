@@ -31,7 +31,7 @@ def leer(p, defecto=None):
     return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else (defecto if defecto is not None else {})
 
 
-PARTES = 6  # máquinas de GitHub por video
+PARTES = 12  # máquinas de GitHub por video (los de más de un minuto no caben en 6)
 
 
 def producir(carpeta, modo=None, partes=None):
