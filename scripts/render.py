@@ -53,6 +53,9 @@ def con_voz(entrada, carpeta, dur, salida, video):
 X264 = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18"]
 
 
+MAX_MB = 90  # GitHub rechaza archivos de más de 100 MB
+
+
 def unir(carpeta, partes, salida):
     tramos = sorted(f for f in os.listdir(partes) if f.endswith(".mp4"))
     info = [json.load(open(os.path.join(partes, f[:-4] + ".json"))) for f in tramos]
@@ -61,7 +64,13 @@ def unir(carpeta, partes, salida):
     lista = os.path.join(partes, "lista.txt")
     with open(lista, "w") as f:
         f.writelines(f"file '{t}'\n" for t in tramos)
-    con_voz(["-f", "concat", "-safe", "0", "-i", lista], carpeta, info[0]["total"] / FPS, salida, ["-c:v", "copy"])
+    entrada, dur = ["-f", "concat", "-safe", "0", "-i", lista], info[0]["total"] / FPS
+    con_voz(entrada, carpeta, dur, salida, ["-c:v", "copy"])
+    if os.path.getsize(salida) > MAX_MB * 1e6:
+        k = int((MAX_MB - 15) * 8000 / dur) - 192  # kbit/s de imagen para quedar en unos 75 MB
+        print(f"Pesa {os.path.getsize(salida) / 1e6:.0f} MB: se comprime a {k} kbit/s", flush=True)
+        con_voz(entrada, carpeta, dur, salida, ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-b:v", f"{k}k",
+                                               "-maxrate", f"{k * 3 // 2}k", "-bufsize", f"{k * 2}k"])
     print("Listo:", salida)
 
 
