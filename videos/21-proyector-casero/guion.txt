@@ -1,0 +1,16 @@
+# 21 — Cómo hacer un proyector casero con una caja, una lupa y el celular (~50 s) · estilo CGI motion · tema de Arlin (2026-12-29)
+# Fuentes (consultadas 2026-12-29): Royal Academy of Engineering "Smartphone projector" (raeng.org.uk), Photoworks "Create a smartphone projector",
+# Omni Calculator "Smartphone projector" (la imagen sale girada 180° y además en espejo).
+# Cálculo propio: lupa de 15 cm de foco y pared a 1,5 m -> celular a 16,7 cm de la lupa y aumento de 9 veces (1/f = 1/u + 1/v).
+[excited] {S1} Con una caja de *zapatos*…| y una *lupa*…| puedes armar un *cine* en tu cuarto.|
+{S2} Necesitas cuatro *cosas*:| la caja… la lupa… cinta *negra*…| y tu *celular*.|
+{S3} Uno.| Marca la lupa en un *extremo* de la caja…| y corta el *círculo*.|
+{S4} Dos.| Pega la lupa en el *hueco*…| y tapa los bordes con cinta,| para que no se escape la *luz*.|
+{S5} Tres.| Forra la caja de *negro* por dentro.| Así la luz no *rebota*…| y la imagen sale más *limpia*.|
+{S6} Y ahora, el *truco*…| que casi todos *olvidan*.| La lupa *voltea* la imagen…| ¡y tu película sale de *cabeza*!|
+{S7} Por eso, bloquea la *rotación*…| y pon el celular al *revés*.|
+{S8} ¿Se ve *borroso*?| Acércalo o aléjalo de la lupa, poquito a poco…| hasta que quede *nítido*.|
+{S9} Brillo al *máximo*…| tapa la caja…| luces *apagadas*…| y mira tu *pared*.|
+{S10} A metro y medio,| la imagen puede crecer unas *nueve* veces.|
+{S11} Eso sí:| no brilla como uno de *tienda*…| y las letras salen en *espejo*.| Pero te costó casi *nada*.|
+{S12} ¿Qué película verías *primero*?|
