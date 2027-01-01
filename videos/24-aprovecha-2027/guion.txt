@@ -1,7 +1,8 @@
 # Video 24 — Cómo aprovechar las horas del 2027 con IA, con chercha dominicana (Reel, ~45 s). CGI motion. Pedido por Arlin el 2027-01-01.
 # Fuentes (consultadas 2027-01-01): Al Jazeera 30-jun-2026 con datos de DataReportal Digital 2026: 2 h 39 min al día en redes, más de 40 días al año.
 # Cuentas: 365 x 24 = 8.760 h; 15 min x 365 = 91 h.
-[excited] {S1} ¡Te acaban de *depositar*…| 8.760 *horas*!| Se llaman *2027*…| y no aceptan *devolución*.|
+[excited] {S0} ¡Tienes un *ladrón*…| en el *bolsillo*!| Y no te roba dinero…| te roba *tiempo*.|
+{S1} ¡Te acaban de *depositar*…| 8.760 *horas*!| Se llaman *2027*…| y no aceptan *devolución*.|
 {S2} ¿Y en qué se te van?| En promedio, más de dos horas y media al día…| en *redes*.| Eso da *cuarenta* *días* al año…| ¡viendo un perro bailar *bachata*!|
 {S3} Así que pon a la *IA*| a trabajar por *ti*…| que ella no duerme…| ni coge *fiao*.|
 {S4} Uno.| Díctale to' tu *reguero*…| y dile: organízame la *semana*.| Hasta la *siesta* te la agenda.|
