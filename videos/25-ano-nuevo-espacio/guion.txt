@@ -1,0 +1,12 @@
+# Video 25 — El Año Nuevo visto desde la Estación Espacial (Reel, ~45 s). CGI motion. Tema elegido por Arlin el 2027-01-01.
+# Fuentes (consultadas 2027-01-01): friendsofnasa.org (texto de Anil Menon, 31-dic-2026: pasó a 9 grados de Madrid a la medianoche; lentes de 14 y 400 mm; sur de Alemania);
+#   starlust.org («visible like a sparkler across Earth»); unotv.com (400 km, ESA); orbital-wire.com (28.000 km/h, hora universal); nasa.gov (16 vueltas al día).
+# Cuenta: medianoche en Madrid (UTC+1) = 23:00 UTC del 31 de diciembre, la hora de la estación.
+[excited] {S1} Mientras tú mirabas| los fuegos artificiales hacia *arriba*…| ¡alguien los miraba| desde el *espacio*!|
+{S2} Es Anil *Menon*,| astronauta de la *NASA*.| Iba a *400* kilómetros de altura…| y a 28 *mil* por hora.|
+{S3} Su estación pasó cerca de *Madrid*…| justo a la *medianoche*.| ¡Y lo *grabó*!|
+{S4} Pero desde allá arriba…| un fuego artificial no se ve *gigante*.| Se ve… *así*.| Un *puntito* de luz.|
+{S5} Ahora imagínate *miles*…| ¡al mismo *tiempo*!| Él dijo que parecía| una luz de *bengala*…| cruzando la *Tierra*.|
+{S6} Y aquí viene lo *raro*.| En Madrid ya era *2027*…| pero en el reloj de la estación…| ¡todavía era *2026*!| Porque allá arriba usan| la hora *universal*…| una hora *menos* que en España.|
+{S7} Y como le da *16* vueltas| al mundo cada día…| puede pasar del año *viejo*| al año *nuevo*…| ¡una y *otra* vez!|
+{S8} Ahora dime…| ¿tú recibirías el año| allá *arriba*?|
