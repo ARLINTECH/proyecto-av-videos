@@ -1,0 +1,7 @@
+# Video 22 — Feliz año nuevo 2027. Fuentes: timeanddate.com (Kiribati UTC+14, último huso UTC-12 = 26 h); órbita terrestre ≈ 940 millones de km, 107 000 km/h.
+[excited] {S1} ¡Acabas de viajar…| *940* *millones* de kilómetros…| sin levantarte del sofá!|
+{S2} Eso recorrió la Tierra en 2026…| una vuelta completa al *Sol*…| a 107 mil kilómetros por hora.|
+{S3} Y el *2027* no llega a todos a la vez.| Primero entra en *Kiribati*,| en el Pacífico…| y tarda *26* *horas* en llegar| al último rincón del planeta.|
+{S4} Además, 2027 es un número *primo*:| solo se divide entre uno…| y entre él mismo.| No pasaba desde *2017*.|
+{S5} Así que, si llegaste hasta aquí…| gracias por acompañarme en este *viaje*.| De corazón, para todos ustedes…| ¡*feliz* *año* *nuevo* 2027!|
+{S6} Ahora dime…| ¿qué *sueño* vas a cumplir este año?|
