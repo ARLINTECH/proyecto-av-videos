@@ -1,4 +1,4 @@
-"""Paso 1 y 2: voz con Speko (Alexander Way a 1.25x) y tiempos por palabra (words.js).
+"""Paso 1 y 2: voz con Speko (Diego a 1.25x) y tiempos por palabra (words.js).
 
 Uso: python scripts/voz.py videos/05-modo-oscuro
 
@@ -16,6 +16,8 @@ import difflib, hashlib, json, os, re, subprocess, sys, unicodedata
 
 MIZAEL = "HRUUrQrYM9LfgDbWoMXS"  # narrador mexicano: voz de los videos anteriores al 16 y del 17
 ALEXANDER_WAY = "MtJGX7LEQor5mNwuTiSy"  # voz copiada en Speko con permiso, elegida por Arlin el 27-dic-2026
+DIEGO = "hLWSpwRIXvafYWP2GPET"  # "Diego - Neutral & Conversacional" (ElevenLabs), elegida por Arlin el 1-ene-2027
+DESDE_DIEGO = 24  # primer video con Diego
 DESDE = 16  # primer video con Alexander Way (el 17 ya se publicó con Mizael)
 
 VOZ = {
@@ -27,13 +29,13 @@ VOZ = {
 
 
 def voz_de(carpeta):
-    """Alexander Way desde el video 16; los anteriores conservan Mizael."""
+    """Diego desde el video 24; del 16 al 23, Alexander Way; los anteriores conservan Mizael."""
     if os.environ.get("SPEKO_VOICE"):
         return os.environ["SPEKO_VOICE"]
     n = re.match(r"\d+", os.path.basename(carpeta.rstrip("/")))
     if not n or int(n.group()) < DESDE:
         return MIZAEL
-    return ALEXANDER_WAY
+    return DIEGO if int(n.group()) >= DESDE_DIEGO else ALEXANDER_WAY
 
 
 def leer_guion(carpeta):
