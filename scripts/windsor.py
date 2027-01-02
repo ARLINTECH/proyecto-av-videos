@@ -63,9 +63,11 @@ def buscar_id(txt):
     return None
 
 
-def publicar_reel(video_url, caption, hashtags=None):
-    txt = accion("create_video_post", {"video_url": video_url, "caption": caption,
-                                       "is_ai_generated": True, "share_to_feed": True})
+def publicar_reel(video_url, caption, hashtags=None, portada_url=None):
+    params = {"video_url": video_url, "caption": caption, "is_ai_generated": True, "share_to_feed": True}
+    if portada_url:
+        params["cover_url"] = portada_url
+    txt = accion("create_video_post", params)
     media_id = buscar_id(txt)
     out = {"respuesta": txt[:2000], "media_id": media_id}
     m = re.search(r'https://www\.instagram\.com/reel/[\w-]+/?', txt)

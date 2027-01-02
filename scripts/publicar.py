@@ -5,11 +5,44 @@ ya tiene enlace público (estado.json) y todavía no se publicó.
 python scripts/publicar.py            -> publica lo que toque
 python scripts/publicar.py --ver      -> solo muestra qué publicaría
 """
-import glob, json, os, sys, urllib.request
+import glob, hashlib, json, os, shutil, sys, tempfile, time, urllib.request
 from datetime import datetime, timezone
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "scripts"))
+
+
+def responde(url, tipo):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=30) as r:
+            return r.status == 200 and tipo in r.headers.get("Content-Type", "")
+    except Exception:
+        return False
+
+
+def portada(nombre, espera=300):
+    """Sube portadas/<nombre>.jpg a GitHub Pages y devuelve su enlace. Sin portada (o si falla), None: el Reel sale igual."""
+    jpg = os.path.join(RAIZ, "portadas", nombre + ".jpg")
+    if not os.path.exists(jpg):
+        print(f"[{nombre}] sin portada en portadas/")
+        return None
+    try:
+        from enlace_publico import enlace
+        # la huella en el nombre evita que Pages entregue una versión vieja
+        h = hashlib.sha256(open(jpg, "rb").read()).hexdigest()[:8]
+        copia = os.path.join(tempfile.mkdtemp(), f"portada_{nombre}_{h}.jpg")
+        shutil.copy(jpg, copia)
+        url = enlace(copia)
+        fin = time.time() + espera
+        while not responde(url, "image/jpeg"):
+            if time.time() > fin:
+                print(f"[{nombre}] la portada {url} no respondió a tiempo; se publica sin ella")
+                return None
+            time.sleep(10)
+        return url
+    except Exception as e:
+        print(f"[{nombre}] no se pudo subir la portada ({e}); se publica sin ella")
+        return None
 
 
 def main():
@@ -38,13 +71,7 @@ def main():
             if pendiente:
                 open(pendiente, "a").write("producir=1\n")
             continue
-        try:
-            req = urllib.request.Request(url, method="HEAD")
-            with urllib.request.urlopen(req, timeout=30) as r:
-                listo = r.status == 200 and "video" in r.headers.get("Content-Type", "")
-        except Exception as e:
-            listo = False
-        if not listo:
+        if not responde(url, "video"):
             print(f"[{n}] el enlace {url} todavía no responde (¿Pages activado y repo público?)")
             continue
         if solo_ver:
@@ -54,10 +81,11 @@ def main():
         if hechos:  # un Reel por corrida, para no saturar la cuenta
             print(f"[{n}] queda para la próxima corrida")
             continue
+        tapa = portada(n)
         est["publicado"] = ahora.isoformat(timespec="seconds")  # se marca antes por si algo falla después
         json.dump(est, open(ep, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-        r = publicar_reel(url, pub["caption"], pub.get("hashtags"))
-        est.update({"publicado": ahora.isoformat(timespec="seconds"), "media_id": r.get("media_id"),
+        r = publicar_reel(url, pub["caption"], pub.get("hashtags"), tapa)
+        est.update({"portada_url": tapa, "publicado": ahora.isoformat(timespec="seconds"), "media_id": r.get("media_id"),
                     "permalink": r.get("permalink"), "respuesta_windsor": r.get("respuesta")})
         json.dump(est, open(ep, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
         print(f"[{n}] PUBLICADO. media_id={r.get('media_id')} {r.get('permalink') or ''}")

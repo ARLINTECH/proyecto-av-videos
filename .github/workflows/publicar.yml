@@ -29,6 +29,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q "mcp>=1.9"
+      - name: Identidad del bot para git (sube la portada a la rama publico)
+        run: |
+          git config --global user.name "proyecto-av-bot"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Publicar
         id: pub
         env:
